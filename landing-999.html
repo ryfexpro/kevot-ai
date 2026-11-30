@@ -165,7 +165,7 @@
   <p>Usiamo cookie tecnici per il funzionamento del sito. Con il tuo consenso potremmo usare anche cookie analitici in futuro. <a href="privacy.html#cookie">Cookie Policy</a></p>
   <div class="btn-row"><button class="pill solid sm" id="cookieAccept" type="button">Accetta</button></div>
 </div>
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
 <script src="nav.js?v=9" defer></script>
 <script src="whatsapp.js?v=3" defer></script>
 <script src="chat.js?v=10" defer></script>
@@ -176,7 +176,7 @@ document.getElementById("offerForm").addEventListener("submit", async function (
   e.preventDefault();
   const f = this, st = document.getElementById("offerStatus"), btn = f.querySelector("button");
   const d = Object.fromEntries(new FormData(f).entries());
-  btn.disabled = true; st.textContent = "Invio in corso…";
+  btn.disabled = true; const T = (a,b)=> (window.KevotI18n ? window.KevotI18n.t(a,b) : a); st.textContent = T("Invio in corso…","Sending…");
   try {
     const KEY = "sb_publishable_HymOoJdWXZIyCsmeDX0-SQ_YqE10tPq";
     const r = await fetch("https://zsrddmgiefmuwvcobkin.supabase.co/rest/v1/kevot_leads", {
@@ -185,9 +185,9 @@ document.getElementById("offerForm").addEventListener("submit", async function (
       body: JSON.stringify({ name: d.nome, company: d.azienda, sector: "Offerta Landing €999", email: d.email, phone: d.telefono || null, message: d.messaggio || null, source: "kevot.ai/landing-999" })
     });
     if (!r.ok) throw new Error(r.status);
-    f.reset(); st.textContent = "Grazie! Ti contatteremo entro 24 ore.";
+    f.reset(); st.textContent = T("Grazie! Ti contatteremo entro 24 ore.","Thank you! We will contact you within 24 hours.");
   } catch (err) {
-    st.innerHTML = 'Invio non riuscito. Scrivici a <a href="mailto:info@kevot.ai">info@kevot.ai</a> o su WhatsApp.';
+    st.innerHTML = T('Invio non riuscito. Scrivici a <a href="mailto:info@kevot.ai">info@kevot.ai</a> o su WhatsApp.','Sending failed. Write to <a href="mailto:info@kevot.ai">info@kevot.ai</a> or on WhatsApp.');
   } finally { btn.disabled = false; }
 });
 </script>
