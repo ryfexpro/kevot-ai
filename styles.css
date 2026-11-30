@@ -704,3 +704,6 @@ body:has(.chat-panel.open) .wa-fab { opacity: 0; pointer-events: none; }
 @media (max-width: 800px) { .shop-consult { grid-template-columns: 1fr; padding: 26px; } }
 
 .shop-hint { color: var(--blue-light); font-size: 0.82rem; min-height: 1.2em; }
+/* Shop link in the top bar (visible on mobile too) */
+.topbar .pill.shop-link { border-color: rgba(79,139,255,.55); }
+@media (max-width: 600px) { .topbar .pill.shop-link { display: inline-flex; padding: 8px 12px; font-size: 0.62rem; letter-spacing: 0.08em; } }
