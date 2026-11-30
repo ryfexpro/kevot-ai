@@ -18,17 +18,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-      - name: Get site build
-        run: |
-          mkdir -p site
-          curl -fsSL "$(cat build-url.txt)" -o site.zip
-          unzip -q site.zip -d site
-          echo kevot.ai > site/CNAME
-          touch site/.nojekyll
-          ls -la site | head
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: .
       - id: deployment
         uses: actions/deploy-pages@v5
