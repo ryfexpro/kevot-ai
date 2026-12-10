@@ -149,7 +149,7 @@ function shell(inner,sub){const[f,t]=range(period);
   <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="seg">
    ${[["today","Сегодня"],["7d","7 дней"],["month","Месяц"],["prev","Прошлый мес."],["year","Год"]].map(([k,l])=>`<button type="button" data-p="${k}" class="${k===period?"on":""}">${l}</button>`).join("")}
   </div><button type="button" class="iconbtn" id="rf">Обновить</button><button type="button" class="iconbtn" id="lo">Выйти</button></div></header>
-  <nav class="tabs">${[["home","Обзор"],["parking","Парковка"],["apartments","Квартиры"],["travel","Travel Moldova"],["kopilka","Копилка"],["expenses","Расходы"]].map(([k,l])=>`<a href="#/${k}" class="${route===k?"on":""}">${l}</a>`).join("")}</nav>
+  <nav class="tabs">${[["home","Обзор"],["parking","Парковка"],["apartments","Квартиры"],["travel","Travel Moldova"],["tennis","Tennis Shop"],["luggage","Камера хранения"],["kopilka","Копилка"],["expenses","Расходы"]].map(([k,l])=>`<a href="#/${k}" class="${route===k?"on":""}">${l}</a>`).join("")}</nav>
   ${inner}</div>`}
 function wire(){document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{period=b.dataset.p;load()});
   $("#rf").onclick=load;
@@ -371,6 +371,31 @@ function renderTravel(d){
   wire();wireSub(t=>{ttab=t;renderTravel(d)});
 }
 
+
+/* ---------- TENNIS SHOP ---------- */
+const usd=n=>n==null?"—":"$"+Number(n).toLocaleString("ru-RU",{maximumFractionDigits:2});
+const FUL={FULFILLED:"отправлен",UNFULFILLED:"не отправлен",IN_PROGRESS:"в работе",PARTIALLY_FULFILLED:"частично"};
+function renderTennis(d){
+  const P=d.period||{},A=d.all||{},U=d.unfulfilled||[];
+  $("#app").innerHTML=shell(`
+  ${U.length?`<div class="card" style="border-color:#B45309;margin-bottom:14px"><b class="a">⚠ Не отправлено: ${U.map(u=>`${esc(u.name)} от ${esc(u.date)} (${u.days} дн.)`).join(", ")}</b><div class="note">Клиент заплатил — заказ нужно отправить или проверить статус у поставщика.</div></div>`:""}
+  <div class="kpis"><div class="kpi"><span>Продажи за период</span><div class="num g">${usd(P.usd)}</div><em>${fmt(P.orders)} заказ(ов) · ≈ ${eur((P.usd||0)*d.usd_eur)}</em></div>
+   <div class="kpi"><span>Всего с запуска</span><div class="num">${usd(A.usd)}</div><em>${fmt(A.orders)} заказа · первый ${esc(A.first||"—")}</em></div>
+   <div class="kpi"><span>Последний заказ</span><div class="num">${esc(A.last||"—")}</div><em>магазин tennistrainer.shop</em></div>
+   <div class="kpi"><span>Средний чек</span><div class="num">${A.orders?usd(A.usd/A.orders):"—"}</div><em>без учёта товара и доставки</em></div></div>
+  <div class="grid"><article class="card"><h2>Откуда покупатели</h2><div class="list">${(d.sources||[]).map(x=>`<div><span style="flex:1">${esc(x.source)}</span><span>${fmt(x.n)}</span><b>${usd(x.usd)}</b></div>`).join("")}</div><div class="note">По последнему визиту перед покупкой (данные Shopify).</div></article>
+   <article class="card"><h2>Ваши расходы по магазину</h2>${myExp(d.hq_expenses||[])}</article>
+   <article class="card full"><h2>Заказы</h2><div class="tablebox"><table><thead><tr><th>Заказ</th><th>Дата</th><th>Товар</th><th>Источник</th><th>Оплата</th><th>Доставка</th><th class="n">Сумма</th></tr></thead><tbody>
+   ${(d.orders||[]).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.date)}</td><td>${esc(o.items||"")}</td><td>${esc(o.source||"—")}</td><td>${o.financial==="PAID"?'<span class="g">оплачен</span>':esc(o.financial||"")}</td><td class="${o.fulfillment==="FULFILLED"?"g":"a"}">${esc(FUL[o.fulfillment]||o.fulfillment||"")}</td><td class="n"><b>${usd(o.total-o.refunded)}</b></td></tr>`).join("")}
+   </tbody></table></div><div class="note">Обновляется каждое утро. Последняя синхронизация: ${d.synced_at?new Date(d.synced_at).toLocaleString("ru-RU"):"—"}</div></article>
+   <article class="card full"><h2>Реклама и TikTok</h2>${mkTable(d.marketing||[])}</article></div>`);wire()}
+
+/* ---------- LUGGAGE ---------- */
+function renderLuggage(){
+  $("#app").innerHTML=shell(`<article class="card"><h2>Камера хранения DropNGo</h2>
+   <p class="note">Админка камеры хранения работает на хостинге TopHost (luggagestorage.md), и её данные пока не попадают в эту панель.</p>
+   <p class="note">Чтобы подключить: нужен доступ к файлам сайта на TopHost (архив из File Manager или FTP). Тогда каждая приёмка и выдача багажа будет дублироваться сюда: сколько сумок, выручка по дням, кто принял, брони с сайта.</p></article>`);wire()}
+
 async function load(){
   if(!token)return loginView();
   const[f,t]=range(period);
@@ -379,6 +404,8 @@ async function load(){
     if(route==="parking"){const[d,k]=await Promise.all([rpc("hq_parking",{p_from:f,p_to:t}),rpc("hq_kopilka")]);renderParking(d,k)}
     else if(route==="apartments"){renderApartments(await rpc("hq_apartments",{p_from:f,p_to:t}))}
     else if(route==="travel"){renderTravel(await rpc("hq_travel",{p_from:f,p_to:t}))}
+    else if(route==="tennis"){renderTennis(await rpc("hq_shop",{p_from:f,p_to:t}))}
+    else if(route==="luggage"){renderLuggage()}
     else if(route==="kopilka"){renderKopilka(await rpc("hq_kopilka"))}
     else if(route==="expenses"){renderExpenses(await rpc("hq_expenses",{p_from:f,p_to:t}))}
     else{renderHome(await rpc("hq_data",{p_from:f,p_to:t}))}
