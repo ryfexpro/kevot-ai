@@ -442,14 +442,23 @@ function renderTravel(d){
   if(ttab==="orders"){
     body=kp+`<div class="grid"><article class="card"><h2>Выручка по дням</h2>${bars(d.series,"eur","","€")}</article>
       <article class="card"><h2>Популярное</h2><div class="list">${(d.top||[]).map(x=>`<div><span style="flex:1">${esc(x.what)}</span><span>${fmt(x.n)}×</span><b>${eur(x.rev)}</b></div>`).join("")||"<div><span>Нет заказов</span></div>"}</div></article>
+      <article class="card"><h2>Кто выполнял</h2><div class="tablebox"><table><thead><tr><th>Водитель</th><th class="n">Заказов</th><th class="n">Дней</th><th class="n">Выручка</th><th class="n">Начислено</th></tr></thead><tbody>${(d.by_driver||[]).map(x=>`<tr><td>${esc(x.driver)}</td><td class="n">${fmt(x.orders)}</td><td class="n">${fmt(x.days)}</td><td class="n">${eur(x.rev)}</td><td class="n">${x.pay!=null?lei(x.pay):'<small style="color:var(--muted)">ставка в таблице</small>'}</td></tr>`).join("")}</tbody></table></div><div class="note">Рома и Денис — 700 L за день выезда. Отмечается в приложении при «Готово».</div></article>
+      <article class="card"><h2>На какой машине</h2><div class="tablebox"><table><thead><tr><th>Машина</th><th class="n">Заказов</th><th class="n">Дней</th><th class="n">Выручка</th><th class="n">Расходы</th></tr></thead><tbody>${(d.by_car||[]).map(x=>`<tr><td>${esc(x.car)}</td><td class="n">${fmt(x.orders)}</td><td class="n">${fmt(x.days)}</td><td class="n">${eur(x.rev)}</td><td class="n">${lei(x.cost)}</td></tr>`).join("")}</tbody></table></div></article>
       <article class="card full"><h2>Заказы за период</h2><div class="tablebox"><table><thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Клиент</th><th class="n">Чел.</th><th class="n">Цена</th><th></th></tr></thead><tbody>${(d.orders||[]).map(row).join("")||'<tr><td colspan="7">Нет заказов</td></tr>'}</tbody></table></div></article></div>`;
   } else if(ttab==="upcoming"){
     body=`<article class="card"><h2>Впереди (${(d.upcoming||[]).length})</h2><div class="tablebox"><table><thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Клиент</th><th class="n">Чел.</th><th class="n">Цена</th></tr></thead><tbody>${(d.upcoming||[]).map(x=>row({...x,done:undefined})).join("")||'<tr><td colspan="6">Нет предстоящих заказов</td></tr>'}</tbody></table></div></article>
       <article class="card" style="margin-top:14px"><h2>Трансферы гостей квартир</h2><div class="list">${(d.apt_transfers||[]).map(x=>`<div><span>${esc(x.date)} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.from||"")} → ${esc(x.to||"")} · ${fmt(x.people)} чел</span><b>${x.price?eur(x.price):"—"}</b></div>`).join("")||"<div><span>Нет трансферов из квартир</span></div>"}</div></article>`;
   } else if(ttab==="team"){
-    const pt=(d.payroll||[]).reduce((a,r)=>a+(+r.total||0),0);
-    body=kp+`<div class="kpis"><div class="kpi"><span>Выручка − зарплаты</span><div class="num ${T.rev-pt/20.15>=0?"g":"r"}">${eur(T.rev-pt/20.15)}</div><em>${eur(T.rev)} заказов − ${eur(pt/20.15)} зарплат (без топлива и машин)</em></div></div>
-     <div class="grid">${payrollCard("Команда Travel Moldova",d.payroll,"Ася — гид, Миша — менеджер, Саша — водитель, Рома — водитель по выходам. Из таблицы Арины, выдаются по пятницам. Твои выезды как водителя пока не учитываются — нужна ставка.")}</div>`;
+    const N=d.pnl||{},FX=20.15;
+    const romaSheet=(d.payroll||[]).filter(r=>r.person==="Рома").reduce((a,r)=>a+(+r.total||0),0);
+    const drv=(+N.drivers_lei||0)>0?+N.drivers_lei:romaSheet;
+    const costL=(+N.order_costs_lei||0)+(+N.salaries_lei||0)+drv, net=(+N.rev_eur||0)-costL/FX;
+    body=`<div class="kpis">
+      <div class="kpi"><span>Выручка</span><div class="num g">${eur(N.rev_eur)}</div><em>сумма заказов за период</em></div>
+      <div class="kpi"><span>Расходы по заказам</span><div class="num r">${eur((N.order_costs_lei||0)/FX)}</div><em>${lei(N.order_costs_lei)} — поле «расход» в заявках (топливо, еда, билеты)</em></div>
+      <div class="kpi"><span>Зарплаты</span><div class="num r">${eur(((+N.salaries_lei||0)+drv)/FX)}</div><em>Ася, Миша, Саша ${lei(N.salaries_lei)} + водители по выходам ${lei(drv)}${(+N.drivers_lei||0)>0?" (700 L/день)":" (по таблице)"}</em></div>
+      <div class="kpi"><span>Прибыль ≈</span><div class="num ${net>=0?"g":"r"}">${eur(net)}</div><em>без амортизации машин</em></div></div>
+     <div class="grid">${payrollCard("Команда Travel Moldova",d.payroll,"Ася — гид, Миша — менеджер, Саша — водитель, Рома — водитель по выходам. Из таблицы Арины, выдаются по пятницам. Рома и Денис (как водитель) — 700 L за день выезда, считается по отметкам «кто выполнил».")}</div>`;
   } else {
     body=`<div class="grid"><article class="card full"><h2>Реклама Travel Moldova / SunUp</h2>${mkTable(d.marketing||[])}<div class="note">Кабинет Meta Travel Moldova нужно активировать в Adspirer — тогда данные пойдут сюда автоматически.</div></article>
       <article class="card"><h2>Ваши расходы по Travel / SunUp</h2>${myExp(d.hq_expenses||[])}</article></div>`;
