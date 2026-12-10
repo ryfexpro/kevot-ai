@@ -287,10 +287,12 @@ function renderParking(d,kop){
     const DW=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
     const dd=s=>s.slice(8,10)+"."+s.slice(5,7);
     const addD=(s,n)=>{const t=new Date(s+"T12:00:00");t.setDate(t.getDate()+n);return t.toISOString().slice(0,10)};
-    // cumulative per guard over shown weeks
-    const cum={};P.weeks.forEach(w=>(w.guards||[]).forEach(g=>{const c=cum[g.name]||(cum[g.name]={acc:0,paid:0,shifts:0});c.acc+=g.accrued;c.paid+=g.paid;c.shifts+=g.shifts}));
     const today=new Date().toISOString().slice(0,10);
-    body=`<div class="kpis">${Object.entries(cum).map(([n,c])=>`<div class="kpi"><span>🛡 ${esc(n)}</span><div class="num ${c.acc-c.paid>0?"a":c.acc-c.paid<0?"r":"g"}">${c.acc-c.paid>0?"должны "+fmt(c.acc-c.paid)+" L":c.acc-c.paid<0?"переплата "+fmt(c.paid-c.acc)+" L":"рассчитан"}</div><em>${fmt(c.shifts)} смен · начислено ${fmt(c.acc)} L · выдано ${fmt(c.paid)} L</em></div>`).join("")}</div>
+    const curMon=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)})();
+    body=`<div class="note" style="margin:0 0 8px">Баланс охраны с ${P.ledger_start?dd(P.ledger_start):"—"} по сегодня (все смены минус все выплаты). Текущая неделя ещё не к оплате — её платят в Пн–Ср следующей.</div>
+    <div class="kpis">${(P.ledger||[]).map(g=>{const acc=g.shifts*g.rate+g.bonus,bal=acc-g.paid;
+      const curW=(P.weeks.find(w=>w.week===curMon)?.guards||[]).find(x=>x.name===g.name);const curAcc=curW?curW.accrued:0;const overdue=bal-curAcc;
+      return `<div class="kpi"><span>🛡 ${esc(g.name)} · ${fmt(g.rate)} L/смена</span><div class="num ${overdue>0?"r":bal>0?"a":bal<0?"r":"g"}">${bal>0?"должны "+fmt(bal)+" L":bal<0?"переплата "+fmt(-bal)+" L":"рассчитан"}</div><em>${fmt(g.shifts)} смен${g.bonus?" + бонусы "+fmt(g.bonus):""} = ${fmt(acc)} L · выдано ${fmt(g.paid)} L${curAcc?` · из долга ${fmt(Math.min(curAcc,Math.max(bal,0)))} L — текущая неделя`:""}${overdue>0?` · <b class="r">просрочено ${fmt(overdue)} L</b>`:""}</em></div>`}).join("")}</div>
     ${P.weeks.map(w=>{
       const days=[...Array(7)].map((_,i)=>addD(w.week,i));
       const byDay={};(w.days||[]).forEach(x=>byDay[x.d]=x);
