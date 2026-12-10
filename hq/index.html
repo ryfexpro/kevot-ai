@@ -77,6 +77,7 @@ form.add input,form.add select{background:var(--panel2);border:1px solid var(--l
 .jar{display:flex;flex-direction:column;gap:12px}
 .bal{display:flex;gap:10px;flex-wrap:wrap}
 .bal .m{min-width:120px}
+.bal .m b{font-family:inherit}
 
 .dayc{margin-bottom:12px;padding:16px}
 .dh{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
@@ -107,6 +108,8 @@ table.cal th.today{color:#60A5FA}
 .bar{height:4px;background:#0B1220;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#10B981,#F59E0B)}
 .cdr{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800}.bl{color:#60A5FA}
 @media(max-width:640px){.calg{gap:3px}.cdh{flex-direction:column;align-items:flex-start}.lot .ic{display:none}.cd{min-height:64px;padding:4px;border-radius:8px}.cdh b{font-size:13px}.lot{font-size:10px}.cdr{font-size:10px;gap:3px}}
+
+.inl{width:90px;background:transparent;border:0;border-bottom:1px dashed var(--muted);color:var(--text);font:inherit;text-align:right;padding:2px}
 </style>
 </head>
 <body>
@@ -413,9 +416,75 @@ function wireJar(){document.querySelectorAll("form.jarform").forEach(f=>{let sig
     const amt=parseFloat(f.amount.value);if(!(amt>0)){err.textContent="Введите сумму";return}
     if(sign<0&&!confirm(`Снять ${amt} ${f.currency.value} из копилки?`))return;
     try{await rpc("hq_kopilka_add",{p_jar:jar,p_amount:sign*amt,p_currency:f.currency.value,p_note:f.note.value});load()}catch(x){err.textContent="Ошибка: "+x.message}}})}
+
+function kopChart(items,goal,toE){
+  const pts=[...items].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));if(pts.length<1)return '<p class="note">Пока нет взносов</p>';
+  let run=0;const P=pts.map(i=>{run+=toE(+i.amount,i.currency);return{t:new Date(i.created_at).getTime(),v:run,a:toE(+i.amount,i.currency)}});
+  const W=1000,H=220,pad=34,t0=P[0].t,t1=Math.max(P[P.length-1].t,t0+864e5),vmax=Math.max(...P.map(p=>p.v),1)*1.15;
+  const x=t=>pad+(t-t0)/(t1-t0)*(W-2*pad),y=v=>H-pad-(v/vmax)*(H-2*pad);
+  const path=P.map((p,i)=>(i?"L":"M")+x(p.t).toFixed(1)+","+y(p.v).toFixed(1)).join(" ");
+  const area=path+` L${x(P[P.length-1].t).toFixed(1)},${H-pad} L${x(t0).toFixed(1)},${H-pad} Z`;
+  const fd=t=>new Date(t).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" stop-opacity=".35"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>
+   <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#24324F"/>
+   <path d="${area}" fill="url(#kg)"/><path d="${path}" fill="none" stroke="#10B981" stroke-width="3"/>
+   ${P.map(p=>`<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="${p.a<0?"#EF4444":"#10B981"}"><title>${fd(p.t)}: ${p.a>0?"+":""}${Math.round(p.a)} € → ${Math.round(p.v)} €</title></circle>`).join("")}
+   <text x="${pad}" y="${H-10}" fill="#8A9BB8" font-size="12">${fd(t0)}</text><text x="${W-pad}" y="${H-10}" fill="#8A9BB8" font-size="12" text-anchor="end">${fd(t1)}</text>
+   <text x="${W-pad}" y="${y(P[P.length-1].v)-10}" fill="#E5EDF8" font-size="14" font-weight="700" text-anchor="end">${fmt(Math.round(P[P.length-1].v))} €</text>
+  </svg><div class="note">Каждая точка — взнос (красная — списание). Цель ${fmt(goal)} €.</div>`}
 function renderKopilka(k){
-  $("#app").innerHTML=shell(`<div class="grid">${jarCard("parking","Копилка парковки",k.parking)}${jarCard("audi","Копилка Audi",k.audi)}</div>
-   <p class="note">Это те же копилки, что в Telegram-приложении. «Положить» — плюс, «Снять» — минус; баланс считается по каждой валюте отдельно.</p>`);wire();wireJar()}
+  const S=k.settings||{},goal=+S.kop_goal||100000,rate=+S.kop_rate||250,wk=+S.kop_week||1500;
+  const F=k.audi||{balance:{},items:[]},fb=F.balance||{};
+  const toE=(a,c)=>c==="USD"?a*0.92:c==="MDL"?a*0.05:+a;
+  const fam=(+fb.EUR||0)+(+fb.USD||0)*0.92+(+fb.MDL||0)*0.05;
+  const pct=Math.min(100,fam/goal*100);
+  const left=Math.max(0,goal-fam),daysLeft=rate>0?Math.ceil(left/rate):null;
+  const eta=daysLeft!=null?new Date(Date.now()+daysLeft*864e5):null;
+  const now=new Date(),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const sun=new Date(mon);sun.setDate(mon.getDate()+7);
+  const weekSum=(F.items||[]).filter(i=>{const d=new Date(i.created_at);return d>=mon&&d<sun}).reduce((a,i)=>a+toE(+i.amount,i.currency),0);
+  const daysToSun=Math.max(1,7-((now.getDay()+6)%7));
+  const wpct=Math.min(100,weekSum/wk*100);
+  $("#app").innerHTML=shell(`
+  <div class="grid">
+   <article class="card full" data-jar="audi"><div class="dh"><b style="font-size:13px;letter-spacing:.08em;color:var(--muted)">КОПИЛКА</b><span style="flex:1"></span>
+     <label class="note" style="margin:0">цель <input id="kgoal" type="number" value="${goal}" class="inl"> €</label></div>
+    <div class="num g" style="font-size:52px">${fmt(Math.round(fam))} <small style="font-size:22px;color:var(--muted)">€</small></div>
+    <div class="note" style="margin:0">${pct.toFixed(1)}% от ${fmt(goal)} € · EUR <b class="g">${fmt(fb.EUR||0)} €</b> · USD <b class="a">$${fmt(fb.USD||0)}</b>${fb.MDL?` · <b>${fmt(fb.MDL)} L</b>`:""}</div>
+    <div class="bar" style="height:8px;margin:12px 0"><i style="width:${pct}%"></i></div>
+    <div class="note">📈 При <b class="g">${fmt(rate)} €/день</b> дойдёшь до цели к <b class="g">${eta?eta.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}):"—"}</b> (через ~${daysLeft!=null?(daysLeft/30.4).toFixed(1):"—"} мес., осталось ${fmt(Math.round(left))} €)
+      · <label>плановый темп <input id="krate" type="number" value="${rate}" class="inl"> €/день</label></div>
+   </article>
+   <article class="card full"><h2>Динамика накоплений</h2>${kopChart(F.items||[],goal,toE)}</article>
+   <article class="card"><div class="dh"><b style="font-size:13px;letter-spacing:.08em;color:var(--muted)">ЭТА НЕДЕЛЯ (ПН–ВС)</b><span style="flex:1"></span><label class="note" style="margin:0">план <input id="kweek" type="number" value="${wk}" class="inl"> €</label></div>
+    <div class="num">${fmt(Math.round(weekSum))} <small style="font-size:18px;color:var(--muted)">/ ${fmt(wk)} €</small></div>
+    <div class="bar" style="height:8px;margin:10px 0"><i style="width:${wpct}%"></i></div>
+    <div class="note">${Math.round(wpct)}% · ${weekSum>=wk?'<b class="g">план недели выполнен</b>':`осталось ${fmt(Math.round(wk-weekSum))} € (~${fmt(Math.round((wk-weekSum)/daysToSun))} €/день до вс)`}</div>
+   </article>
+   <article class="card"><h2>Забрал с парковки сегодня</h2>
+    <form class="add" id="pick" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">
+     <label>$<input name="usd" type="number" inputmode="decimal" min="0"></label><label>€<input name="eur" type="number" inputmode="decimal" min="0"></label><label>Lei<input name="lei" type="number" inputmode="decimal" min="0"></label>
+     <label style="grid-column:span 2">→ в Копилку<input name="fam" type="number" inputmode="decimal" min="0"></label><label>валюта<select name="famcur"><option>EUR</option><option>USD</option></select></label>
+     <label style="grid-column:span 2">→ в копилку Парковка<input name="park" type="number" inputmode="decimal" min="0"></label><label>валюта<select name="parkcur"><option>EUR</option><option>USD</option><option>MDL</option></select></label>
+    </form>
+    <div class="note" id="pickInfo">Итого: 0 € экв.</div>
+    <div class="err" id="pickErr"></div>
+    <button class="btn green" id="pickGo" type="button" style="width:100%;margin-top:8px">Разнести по копилкам</button>
+   </article>
+   ${jarCard("audi","Копилка — внести / списать",k.audi)}
+   ${jarCard("parking","Копилка · Парковка (свободные накопления)",k.parking)}
+  </div>
+  <p class="note">Те же копилки, что в Telegram-приложении «Капилки» (курсы как там: $ = 0,92 €, 1 L = 0,05 €). Цель, темп и план недели здесь общие и сохраняются в базе.</p>`);
+  wire();wireJar();
+  const saveS=async()=>{try{await rpc("hq_kop_settings",{p_goal:+$("#kgoal").value||null,p_rate:+$("#krate").value||null,p_week:+$("#kweek").value||null});load()}catch(e){alert(e.message)}};
+  ["#kgoal","#krate","#kweek"].forEach(id=>$(id).onchange=saveS);
+  const f=$("#pick");const calc=()=>{const t=toE(+f.usd.value||0,"USD")+(+f.eur.value||0)+toE(+f.lei.value||0,"MDL");const al=toE(+f.fam.value||0,f.famcur.value)+toE(+f.park.value||0,f.parkcur.value);
+    $("#pickInfo").innerHTML=`Итого забрал: <b>${fmt(Math.round(t))} € экв.</b> · распределено ${fmt(Math.round(al))} € · ${Math.abs(t-al)<1?'<span class="g">всё разнесено</span>':t>al?`не распределено ${fmt(Math.round(t-al))} €`:`<span class="r">распределено больше на ${fmt(Math.round(al-t))} €</span>`}`};
+  f.oninput=calc;
+  $("#pickGo").onclick=async()=>{$("#pickErr").textContent="";const fa=+f.fam.value||0,pa=+f.park.value||0;if(!fa&&!pa){$("#pickErr").textContent="Укажи, сколько в Копилку и/или в Парковку";return}
+    const note="с парковки "+new Date().toLocaleDateString("ru-RU");
+    try{if(fa)await rpc("hq_kopilka_add",{p_jar:"audi",p_amount:fa,p_currency:f.famcur.value,p_note:note});if(pa)await rpc("hq_kopilka_add",{p_jar:"parking",p_amount:pa,p_currency:f.parkcur.value,p_note:note});load()}catch(e){$("#pickErr").textContent="Ошибка: "+e.message}};
+}
 
 /* ---------- EXPENSES ---------- */
 function renderExpenses(x){
