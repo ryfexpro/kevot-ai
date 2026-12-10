@@ -98,6 +98,15 @@ table.cal td.c,table.cal th.c{text-align:center;min-width:64px;font-size:13px}
 table.cal td.c.on{background:rgba(16,185,129,.15);color:#34D399;font-weight:800}
 table.cal td.c small{display:block;color:var(--muted);font-weight:600}
 table.cal th.today{color:#60A5FA}
+
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.cw{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:4px 0}
+.cd{min-width:0;overflow:hidden;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:84px;text-align:left;color:var(--text);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px}
+.cd.oth{opacity:.4}.cd.tdy{border-color:#3B82F6}.cd.sel{background:#1E3A8A;border-color:#60A5FA}
+.cdh{display:flex;justify-content:space-between;align-items:center;font-size:13px}.cdh b{font-size:16px}.lot{color:var(--muted);font-size:12px;font-weight:700}
+.bar{height:4px;background:#0B1220;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#10B981,#F59E0B)}
+.cdr{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800}.bl{color:#60A5FA}
+@media(max-width:640px){.calg{gap:3px}.cdh{flex-direction:column;align-items:flex-start}.lot .ic{display:none}.cd{min-height:64px;padding:4px;border-radius:8px}.cdh b{font-size:13px}.lot{font-size:10px}.cdr{font-size:10px;gap:3px}}
 </style>
 </head>
 <body>
@@ -161,7 +170,7 @@ const BIZ={personal:"Личное",parking:"Парковка",apartments:"Ква
 const CH={meta:"Meta (FB/IG)",google:"Google Ads",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",telegram:"Telegram"};
 const CATS=["Еда","Топливо","Авто","Аренда","Коммуналка","Зарплаты","Реклама","Ремонт","Связь и интернет","Подписки","Налоги","Семья","Дети","Здоровье","Одежда","Развлечения","Путешествия","Подарки","Банк/комиссии","Другое"];
 let route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];
-let ptab="days",pay=null;
+let ptab="cal",pay=null,PD=null,PK=null,cal=null,calMonth=null,calSel=null;
 window.addEventListener("hashchange",()=>{route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];load()});
 const lei=n=>n==null||n===""?"—":fmt(n)+" L";
 const money=(v,c)=>v==null||v===0?"":`${fmt(v)} ${c==="EUR"||c==="eur"?"€":c==="USD"||c==="usd"?"$":"L"}`;
@@ -236,11 +245,13 @@ function renderHome(d){
   </div>`,`курс BNM: 1 € = ${(+d.fx.eur).toFixed(2)} лей`);wire()}
 
 /* ---------- PARKING ---------- */
-function renderParking(d,kop){
+function renderParking(d,kop){PD=d;PK=kop;
   const T=d.totals||{},rE=d.fx.eur;
-  const tabs=[["days","Отчёты по дням"],["staff","Календарь и зарплаты"],["money","Деньги и расходы"],["marketing","Маркетинг"],["jar","Копилка"]];
+  const tabs=[["cal","📅 Календарь"],["days","Отчёты по дням"],["staff","Календарь и зарплаты"],["money","Деньги и расходы"],["marketing","Маркетинг"],["jar","Копилка"]];
   let body="";
-  if(ptab==="days"){
+  if(ptab==="cal"){
+    body=`<div id="calbox"><p class="note">Загружаю календарь…</p></div>`;
+  } else if(ptab==="days"){
     const L=v=>v?fmt(v)+" L":"—";
     const sumX=x=>(x.extras||[]).reduce((a,e)=>a+(+e.amt||0),0);
     const gReal=x=>{const w=new Date(x.date+"T12:00:00").getDay();return w>=1&&w<=3&&+x.sal_g>0&&+x.sal_g!==600};
@@ -326,7 +337,7 @@ function renderParking(d,kop){
     const g=sum("google"),m=sum("meta");
     body=`<div class="kpis"><div class="kpi"><span>Google Ads</span><div class="num a">${eur(g.s)}</div><em>${fmt(g.c)} кликов · ${fmt(g.l)} конверсий · ${g.c?(g.s/g.c).toFixed(2)+" €/клик":""}</em></div>
       <div class="kpi"><span>Meta (FB/IG)</span><div class="num a">${eur(m.s)}</div><em>${fmt(m.c)} переходов</em></div>
-      <div class="kpi"><span>Брони с сайта впереди</span><div class="num">${fmt(sb.upcoming)}</div><em>активные брони с датой заезда от сегодня</em></div>
+      <div class="kpi" style="cursor:pointer" onclick="ptab='cal';calSel='bk';renderParking(PD,PK)"><span>Брони с сайта впереди ↗</span><div class="num">${fmt(sb.upcoming)}</div><em>активные брони с датой заезда от сегодня</em></div>
       <div class="kpi"><span>Стоимость машины из рекламы</span><div class="num">${T.cars?eur((g.s+m.s)/T.cars):"—"}</div><em>реклама ÷ все заехавшие машины</em></div></div>
       <div class="grid"><article class="card"><h2>Брони с сайта по дате заезда</h2>${bars((sb.by_checkin||[]).map(x=>({d:x.d,n:x.n})),"n",""," бр.")}<div class="note">Сколько броней с сайта на каждый день заезда (период + 2 недели вперёд)</div></article>
       <article class="card"><h2>Откуда пришли машины</h2><div class="list">${src.map(x=>`<div><span>${esc(x.source)}</span><b>${fmt(x.n)}</b></div>`).join("")||"<div><span>Нет данных</span></div>"}</div><div class="note">Источник отмечает водитель при регистрации машины. Почти у всех «не указан» — стоит попросить водителей выбирать источник.</div></article>
@@ -336,7 +347,55 @@ function renderParking(d,kop){
   $("#app").innerHTML=shell(`<div class="sub">${tabs.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===ptab?"on":""}">${l}</button>`).join("")}</div>${body}`,`курс BNM: 1 € = ${(+rE).toFixed(2)} лей`);
   wire();document.querySelectorAll(".sub button").forEach(b=>b.onclick=()=>{ptab=b.dataset.t;renderParking(d,kop)});
   if(ptab==="jar")wireJar();
+  if(ptab==="cal")loadCal();
 }
+const ymd=x=>x.toISOString().slice(0,10);
+async function loadCal(){
+  if(!calMonth){const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1,12);}
+  const f=new Date(calMonth);f.setDate(1);const start=new Date(f);start.setDate(1-((f.getDay()+6)%7));
+  const end=new Date(start);end.setDate(start.getDate()+41);
+  try{cal=await rpc("hq_parking_cal",{p_from:ymd(start),p_to:ymd(end)});renderCal()}catch(e){$("#calbox").innerHTML=`<p class="r">Ошибка: ${esc(e.message)}</p>`}
+}
+function renderCal(){
+  const box=$("#calbox");if(!box||!cal)return;
+  const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const M=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  // forecast lot for future days
+  let lot=null;const days=cal.days.map(x=>{let L=x.on_lot,fc=false;
+    if(x.d===today)lot=x.on_lot;
+    else if(x.d>today&&lot!=null){lot=lot-x.out_plan.length+x.bk.filter(b=>!b.arrived).length;L=lot;fc=true}
+    return {...x,L,fc}});
+  if(!calSel)calSel=today;
+  const cells=days.map(x=>{const dt=new Date(x.d+"T12:00:00");const other=dt.getMonth()!==calMonth.getMonth();
+    const pct=Math.min(100,Math.round(x.L/(cal.now.capacity||250)*100));
+    return `<button type="button" class="cd ${other?"oth":""} ${x.d===today?"tdy":""} ${x.d===calSel?"sel":""}" data-d="${x.d}">
+      <div class="cdh"><b>${dt.getDate()}</b><span class="lot" title="машин на парковке${x.fc?" (прогноз)":""}"><span class="ic">🅿️ </span>${x.fc?"≈":""}${x.L}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="cdr">${x.in.length?`<span class="g">▲${x.in.length}</span>`:""}${(x.out.length||x.out_plan.length)?`<span class="a">▼${x.out.length+x.out_plan.length}</span>`:""}${x.bk.length?`<span class="bl">📅${x.bk.length}</span>`:""}</div></button>`}).join("");
+  const det=calSel==="bk"?bkList():dayDetail(days.find(x=>x.d===calSel));
+  box.innerHTML=`<div class="kpis"><div class="kpi"><span>Сейчас на парковке</span><div class="num">${fmt(cal.now.on_lot)} <small style="font-size:15px;color:var(--muted)">/ ${cal.now.capacity}</small></div><em>загрузка ${Math.round(cal.now.on_lot/cal.now.capacity*100)}%${cal.now.partner?` · у коллег ${cal.now.partner}`:""}</em></div>
+     <div class="kpi" style="cursor:pointer" data-bk="1"><span>Брони с сайта впереди ↗</span><div class="num">${cal.upcoming.length}</div><em>нажми — список всех броней</em></div></div>
+   <article class="card"><div class="dh"><button type="button" class="iconbtn" id="cprev">←</button><b style="font-size:18px">${M[calMonth.getMonth()]} ${calMonth.getFullYear()}</b><button type="button" class="iconbtn" id="cnext">→</button><span style="flex:1"></span><small style="color:var(--muted)">▲ заехали · ▼ выезды · 📅 брони с сайта · 🅿️ машин на конец дня (≈ прогноз)</small></div>
+   <div class="calg">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(w=>`<div class="cw">${w}</div>`).join("")}${cells}</div></article>
+   <div id="cdet" style="margin-top:14px">${det}</div>`;
+  box.querySelectorAll(".cd").forEach(b=>b.onclick=()=>{calSel=b.dataset.d;renderCal()});
+  box.querySelector("[data-bk]").onclick=()=>{calSel="bk";renderCal();$("#cdet").scrollIntoView({behavior:"smooth"})};
+  $("#cprev").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1,12);loadCal()};
+  $("#cnext").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1,12);loadCal()};
+}
+const PAYN={lei:"лей",rec:"лей",usd:"$",eur:"€",card:"карта",debt:"долг"};
+function dayDetail(x){if(!x)return"";const dd=x.d.slice(8,10)+"."+x.d.slice(5,7);
+  const row=(c,extra)=>`<div><span>${esc(c.time||"")}</span><span style="flex:1">${esc(c.name||"—")} · <b>${esc(c.plate||"")}</b>${c.partner?' · <span class="a">у коллег</span>':""}${c.booking?' · 📅 бронь':""}${extra||""}</span><b>${c.amt!=null?fmt(c.amt)+" L":""} <small style="color:var(--muted)">${c.pay?"· "+esc(PAYN[c.pay]||c.pay):""}</small></b></div>`;
+  return `<div class="grid">
+   <article class="card"><h2>▲ Заехали ${dd} (${x.in.length})</h2><div class="list">${x.in.map(c=>row(c,c.out_plan?` · до ${esc(c.out_plan.slice(8,10)+"."+c.out_plan.slice(5,7))}`:" · открытая дата")).join("")||"<div><span>Нет заездов</span></div>"}</div></article>
+   <article class="card"><h2>📅 Брони с сайта на ${dd} (${x.bk.length})</h2><div class="list">${x.bk.map(b=>`<div><span>${esc(b.time||"")}</span><span style="flex:1">${esc(b.name||"")} · <b>${esc(b.plate||"")}</b>${b.flight?` · ✈ ${esc(b.flight)}`:""} · до ${esc((b.out||"").slice(8,10)+"."+(b.out||"").slice(5,7))}${b.comment?` · ${esc(b.comment)}`:""}</span><b class="${b.arrived?"g":"a"}">${b.arrived?"✓ заехал":"ждём"}${b.cost?` · ${fmt(b.cost)} L`:""}</b></div>`).join("")||"<div><span>Нет броней</span></div>"}</div></article>
+   <article class="card"><h2>▼ Выехали ${dd} (${x.out.length})</h2><div class="list">${x.out.map(c=>row(c)).join("")||"<div><span>Нет выездов</span></div>"}</div></article>
+   <article class="card"><h2>⏳ Должны выехать ${dd} (${x.out_plan.length})</h2><div class="list">${x.out_plan.map(c=>row(c,c.flight?` · ✈ ${esc(c.flight)}`:"")).join("")||"<div><span>—</span></div>"}</div>${x.overdue?`<div class="note r">⚠ Просрочили выезд и всё ещё на парковке: ${x.overdue}</div>`:""}</article>
+  </div>`}
+function bkList(){const u=cal.upcoming||[];
+  return `<article class="card"><h2>📅 Все брони с сайта впереди (${u.length})</h2><div class="tablebox"><table><thead><tr><th>Заезд</th><th>Выезд</th><th>Клиент</th><th>Телефон</th><th>Номер</th><th>Рейс</th><th class="n">Сумма</th><th>Комментарий</th></tr></thead><tbody>
+  ${u.map(b=>`<tr><td><b>${esc(b.in.slice(8,10)+"."+b.in.slice(5,7))}</b> ${esc(b.in_time||"")}</td><td>${esc((b.out||"").slice(8,10)+"."+(b.out||"").slice(5,7))} ${esc(b.out_time||"")}</td><td>${esc(b.name||"")}</td><td>${b.phone?`<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`:""}</td><td>${esc(b.plate||"")}</td><td>${esc(b.flight||"")}</td><td class="n">${b.cost?fmt(b.cost)+" L":"—"}</td><td><small>${esc(b.comment||"")}</small></td></tr>`).join("")||'<tr><td colspan="8">Нет броней</td></tr>'}
+  </tbody></table></div></article>`}
 
 /* ---------- KOPILKA ---------- */
 function jarCard(jar,title,J){J=J||{balance:{},items:[]};const b=J.balance||{};
