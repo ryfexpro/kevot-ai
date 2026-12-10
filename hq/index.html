@@ -77,6 +77,27 @@ form.add input,form.add select{background:var(--panel2);border:1px solid var(--l
 .jar{display:flex;flex-direction:column;gap:12px}
 .bal{display:flex;gap:10px;flex-wrap:wrap}
 .bal .m{min-width:120px}
+
+.dayc{margin-bottom:12px;padding:16px}
+.dh{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
+.dh span:nth-child(2){flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--text);margin-left:4px}
+.chip.warn b{color:#FBBF24}
+.chip.big{font-size:15px;padding:8px 14px}
+.dgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:22px}
+.dt{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+table.mini{width:100%;border-collapse:collapse;font-size:14px}
+table.mini td,table.mini th{padding:5px 4px;border-bottom:1px dashed var(--line)}
+table.mini th{font-size:12px;color:var(--muted);font-weight:600;text-align:left}
+table.mini .n{text-align:right}
+@media(max-width:760px){.dgrid{grid-template-columns:1fr}.dh{gap:10px}}
+
+table.cal td.c,table.cal th.c{text-align:center;min-width:64px;font-size:13px}
+table.cal td.c.on{background:rgba(16,185,129,.15);color:#34D399;font-weight:800}
+table.cal td.c small{display:block;color:var(--muted);font-weight:600}
+table.cal th.today{color:#60A5FA}
 </style>
 </head>
 <body>
@@ -140,7 +161,7 @@ const BIZ={personal:"Личное",parking:"Парковка",apartments:"Ква
 const CH={meta:"Meta (FB/IG)",google:"Google Ads",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",telegram:"Telegram"};
 const CATS=["Еда","Топливо","Авто","Аренда","Коммуналка","Зарплаты","Реклама","Ремонт","Связь и интернет","Подписки","Налоги","Семья","Дети","Здоровье","Одежда","Развлечения","Путешествия","Подарки","Банк/комиссии","Другое"];
 let route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];
-let ptab="days";
+let ptab="days",pay=null;
 window.addEventListener("hashchange",()=>{route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];load()});
 const lei=n=>n==null||n===""?"—":fmt(n)+" L";
 const money=(v,c)=>v==null||v===0?"":`${fmt(v)} ${c==="EUR"||c==="eur"?"€":c==="USD"||c==="usd"?"$":"L"}`;
@@ -217,25 +238,78 @@ function renderHome(d){
 /* ---------- PARKING ---------- */
 function renderParking(d,kop){
   const T=d.totals||{},rE=d.fx.eur;
-  const tabs=[["days","Отчёты по дням"],["staff","Персонал и зарплаты"],["money","Деньги и расходы"],["marketing","Маркетинг"],["jar","Копилка"]];
+  const tabs=[["days","Отчёты по дням"],["staff","Календарь и зарплаты"],["money","Деньги и расходы"],["marketing","Маркетинг"],["jar","Копилка"]];
   let body="";
   if(ptab==="days"){
-    body=(d.days.length?d.days.map(x=>{
-      const ex=(x.extras||[]).map(e=>`<div><span>${esc(e.desc||"доп.")}</span><b>${lei(e.amt)}</b></div>`).join("");
-      return `<details class="day"><summary><b>${esc(x.date)}</b><span>🚗 ${esc(x.driver||"—")}${x.driver2?" + "+esc(x.driver2):""} · 🛡 ${esc(x.guard||"—")}</span><span>${fmt(x.cars)} машин</span><span class="g">${eur(x.inc_eur)}</span><span class="r">−${eur(x.cost_eur)}</span></summary>
-      <div class="inner">
-       <div class="list"><b>Собрано по приложению</b><div><span>Лей</span><b>${lei(x.lei)}</b></div><div><span>Евро</span><b>${fmt(x.eur)} €</b></div><div><span>Доллары</span><b>${fmt(x.usd)} $</b></div><div><span>Карта</span><b>${lei(x.card)}</b></div><div><span>В долг</span><b class="a">${lei(x.debt)}</b></div></div>
-       <div class="list"><b>Сдал водитель (по факту)</b><div><span>Лей</span><b>${lei(x.real_lei)}</b></div><div><span>Евро</span><b>${fmt(x.real_eur)} €</b></div><div><span>Доллары</span><b>${fmt(x.real_usd)} $</b></div></div>
-       <div class="list"><b>Зарплаты и бонусы</b><div><span>Водитель ${esc(x.driver||"")}</span><b>${lei(x.sal_d)}${x.bd?" + "+fmt(x.bd):""}</b></div>${x.driver2?`<div><span>Водитель ${esc(x.driver2)}</span><b>${lei(x.sal_d2)}</b></div>`:""}<div><span>Охрана ${esc(x.guard||"")}</span><b>${lei(x.sal_g)}${x.bg?" + "+fmt(x.bg):""}</b></div></div>
-       <div class="list"><b>Расходы смены</b><div><span>Всего расходов</span><b>${lei(x.exp)}</b></div><div><span>в т.ч. солярка</span><b>${lei(x.fuel)}</b></div><div><span>мойка</span><b>${lei(x.wash)}</b></div>${ex}${x.comment?`<div><span>Комментарий</span><span>${esc(x.comment)}</span></div>`:""}</div>
-      </div></details>`}).join(""):'<p class="note">Нет смен за период</p>');
+    const L=v=>v?fmt(v)+" L":"—";
+    const sumX=x=>(x.extras||[]).reduce((a,e)=>a+(+e.amt||0),0);
+    const gReal=x=>{const w=new Date(x.date+"T12:00:00").getDay();return w>=1&&w<=3&&+x.sal_g>0&&+x.sal_g!==600};
+    const dayCost=x=>(+x.sal_d||0)+(+x.bd||0)+(+x.sal_d2||0)+(+x.exp||0)+(gReal(x)?+x.sal_g:0);
+    // period totals
+    const P={gp:0,lei:0,eur:0,usd:0,card:0,debt:0,rl:0,re:0,ru:0,sal:0,bon:0,fuel:0,wash:0,ext:0,oth:0,inc:0,cost:0};
+    d.days.forEach(x=>{P.lei+=+x.lei||0;P.eur+=+x.eur||0;P.usd+=+x.usd||0;P.card+=+x.card||0;P.debt+=+x.debt||0;P.rl+=+x.real_lei||0;P.re+=+x.real_eur||0;P.ru+=+x.real_usd||0;
+      P.sal+=(+x.sal_d||0)+(+x.sal_d2||0);P.gp+=gReal(x)?+x.sal_g:0;P.bon+=(+x.bd||0);P.fuel+=+x.fuel||0;P.wash+=+x.wash||0;P.ext+=sumX(x);
+      P.oth+=Math.max(0,(+x.exp||0)-(+x.fuel||0)-(+x.wash||0)-sumX(x));P.inc+=+x.inc_eur||0;P.cost+=dayCost(x)/rE});
+    body=`<div class="kpis">
+      <div class="kpi" style="grid-column:1/-1"><span>💰 Деньги за период</span><div class="chips" style="margin-top:8px"><span class="chip big">Лей <b>${fmt(P.lei)}</b></span><span class="chip big">Евро <b>${fmt(P.eur)} €</b></span><span class="chip big">Доллары <b>${fmt(P.usd)} $</b></span><span class="chip big">Банк <b>${fmt(P.card)} L</b></span><span class="chip big warn">Долг <b>${fmt(P.debt)} L</b></span></div><em>по приложению; фактически сдали водители: ${fmt(P.rl)} L · ${fmt(P.re)} € · ${fmt(P.ru)} $</em></div>
+      <div class="kpi"><span>Выручка ≈</span><div class="num g">${eur(P.inc)}</div><em>нал + банк по курсу BNM</em></div>
+      <div class="kpi"><span>Расходы смен ≈</span><div class="num r">${eur(P.cost)}</div><em>водители ${fmt(P.sal)} L + бонусы ${fmt(P.bon)} L · охране выдано ${fmt(P.gp)} L · солярка ${fmt(P.fuel)} L · мойка ${fmt(P.wash)} L · прочее ${fmt(P.ext+P.oth)} L</em></div>
+      <div class="kpi"><span>Остаток ≈</span><div class="num ${P.inc-P.cost>=0?"g":"r"}">${eur(P.inc-P.cost)}</div><em>без аренды и счетов</em></div></div>
+    ${d.days.length?d.days.map(x=>{
+      const oth=Math.max(0,(+x.exp||0)-(+x.fuel||0)-(+x.wash||0)-sumX(x));
+      const exps=[
+        [`Зарплата водителя — ${esc(x.driver||"?")}`,x.sal_d],[`Бонус водителя — ${esc(x.driver||"?")}`,x.bd],
+        x.driver2?[`Зарплата 2-го водителя — ${esc(x.driver2)}`,x.sal_d2]:null,
+        gReal(x)?[`Выдал ЗП охране — ${esc(x.guard||"кому? не указано")} (за прошлую неделю)`,x.sal_g]:null,
+        ["Солярка",x.fuel],["Мойка",x.wash],
+        ...(x.extras||[]).map(e=>[esc(e.desc||"Доп. расход"),e.amt]),
+        oth?["Прочее (без описания)",oth]:null].filter(r=>r&&+r[1]);
+      const costL=exps.reduce((a,r)=>a+(+r[1]),0);
+      const diffL=(+x.real_lei||0)-(+x.lei||0), diffE=(+x.real_eur||0)-(+x.eur||0), diffU=(+x.real_usd||0)-(+x.usd||0);
+      return `<article class="card dayc">
+       <div class="dh"><b>${esc(x.date)}</b><span>🚗 ${esc(x.driver||"—")}${x.driver2?" + "+esc(x.driver2):""} · 🛡 ${esc(x.guard||"—")}</span><span>${fmt(x.cars)} машин</span></div><div class="chips"><span class="chip">Лей <b>${fmt(x.lei)}</b></span><span class="chip">Евро <b>${fmt(x.eur)} €</b></span><span class="chip">Доллары <b>${fmt(x.usd)} $</b></span><span class="chip">Банк <b>${fmt(x.card)} L</b></span><span class="chip ${+x.debt?"warn":""}">Долг <b>${fmt(x.debt)} L</b></span><span style="flex:1"></span><span class="g">+${eur(x.inc_eur)}</span><span class="r">−${eur(dayCost(x)/rE)}</span><b class="${x.inc_eur-dayCost(x)/rE>=0?"g":"r"}">= ${eur(x.inc_eur-dayCost(x)/rE)}</b></div>
+       <div class="dgrid">
+        <div><div class="dt">💰 Деньги</div>
+         <table class="mini"><tr><th></th><th class="n">по приложению</th><th class="n">сдал</th></tr>
+          <tr><td>Лей</td><td class="n">${fmt(x.lei)}</td><td class="n"><b>${fmt(x.real_lei)}</b></td></tr>
+          <tr><td>Евро</td><td class="n">${fmt(x.eur)}</td><td class="n"><b>${fmt(x.real_eur)}</b></td></tr>
+          <tr><td>Доллары</td><td class="n">${fmt(x.usd)}</td><td class="n"><b>${fmt(x.real_usd)}</b></td></tr>
+          <tr><td>Банк (карта)</td><td class="n">${fmt(x.card)}</td><td class="n">—</td></tr>
+          ${+x.debt?`<tr><td class="a">В долг</td><td class="n a">${fmt(x.debt)}</td><td></td></tr>`:""}</table>
+         <div class="note">Сдал − по приложению: ${diffL>=0?"+":""}${fmt(diffL)} L · ${diffE>=0?"+":""}${fmt(diffE)} € · ${diffU>=0?"+":""}${fmt(diffU)} $ <span style="opacity:.7">(разница = расходы из кассы, обмен, долги)</span></div></div>
+        <div><div class="dt">🧾 Расходы — на что и кому</div>
+         <div class="list">${exps.map(r=>`<div><span style="flex:1">${r[0]}</span><b>${fmt(r[1])} L</b></div>`).join("")||"<div><span>Нет расходов</span></div>"}
+          <div style="border-top:1px solid var(--line)"><span style="flex:1"><b>Итого</b></span><b class="r">${fmt(costL)} L ≈ ${eur(costL/rE)}</b></div></div>
+         ${!gReal(x)&&x.guard?`<div class="note">🛡 ${esc(x.guard)}: смена начислена, ЗП — в Пн–Ср следующей недели (см. «Календарь и зарплаты»)</div>`:""}${x.comment?`<div class="note">💬 ${esc(x.comment)}</div>`:""}</div>
+       </div></article>`}).join(""):'<p class="note">Нет смен за период</p>'}`;
   } else if(ptab==="staff"){
-    const rows=d.staff||[];
-    body=`<div class="card"><div class="tablebox"><table><thead><tr><th>Кто</th><th>Роль</th><th class="n">Смен</th><th class="n">Зарплата</th><th class="n">Бонусы</th><th class="n">Итого</th><th class="n">≈ €</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.role==="driver"?"Водитель":"Охрана"}</td><td class="n">${fmt(r.shifts)}</td><td class="n">${lei(r.sal)}</td><td class="n">${lei(r.bon)}</td><td class="n"><b>${lei(r.earned)}</b></td><td class="n">${eur(r.earned/rE)}</td></tr>`).join("")||'<tr><td colspan="7">Нет смен</td></tr>'}
-      <tr><td colspan="3"><b>Итого</b></td><td class="n">${lei(T.salaries_lei)}</td><td class="n">${lei(T.bonuses_lei)}</td><td class="n"><b>${lei((T.salaries_lei||0)+(T.bonuses_lei||0))}</b></td><td class="n">${eur(((T.salaries_lei||0)+(T.bonuses_lei||0))/rE)}</td></tr></tbody></table></div>
-      <div class="note">График смен:</div>
-      <div class="tablebox"><table><thead><tr><th>Дата</th><th>Водитель</th><th>Охрана</th><th class="n">Машин</th></tr></thead><tbody>${d.days.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.driver||"—")}${x.driver2?" + "+esc(x.driver2):""}</td><td>${esc(x.guard||"—")}</td><td class="n">${fmt(x.cars)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    const P=pay||{weeks:[],drivers:[]};
+    const DW=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+    const dd=s=>s.slice(8,10)+"."+s.slice(5,7);
+    const addD=(s,n)=>{const t=new Date(s+"T12:00:00");t.setDate(t.getDate()+n);return t.toISOString().slice(0,10)};
+    // cumulative per guard over shown weeks
+    const cum={};P.weeks.forEach(w=>(w.guards||[]).forEach(g=>{const c=cum[g.name]||(cum[g.name]={acc:0,paid:0,shifts:0});c.acc+=g.accrued;c.paid+=g.paid;c.shifts+=g.shifts}));
+    const today=new Date().toISOString().slice(0,10);
+    body=`<div class="kpis">${Object.entries(cum).map(([n,c])=>`<div class="kpi"><span>🛡 ${esc(n)}</span><div class="num ${c.acc-c.paid>0?"a":c.acc-c.paid<0?"r":"g"}">${c.acc-c.paid>0?"должны "+fmt(c.acc-c.paid)+" L":c.acc-c.paid<0?"переплата "+fmt(c.paid-c.acc)+" L":"рассчитан"}</div><em>${fmt(c.shifts)} смен · начислено ${fmt(c.acc)} L · выдано ${fmt(c.paid)} L</em></div>`).join("")}</div>
+    ${P.weeks.map(w=>{
+      const days=[...Array(7)].map((_,i)=>addD(w.week,i));
+      const byDay={};(w.days||[]).forEach(x=>byDay[x.d]=x);
+      const guards=w.guards||[];
+      const row=(label,cells,tail)=>`<tr><td><b>${label}</b></td>${cells}${tail}</tr>`;
+      const gRows=guards.map(g=>{const set={};g.days.forEach(x=>set[x.d]=x.bonus);
+        return row(`🛡 ${esc(g.name)} <small style="color:var(--muted)">${fmt(g.rate)}</small>`,
+          days.map(d=>`<td class="c ${d in set?"on":""}">${d in set?"✓"+(set[d]?`<small>+${set[d]}</small>`:""):""}</td>`).join(""),
+          `<td class="n">${g.shifts}</td><td class="n">${fmt(g.accrued)}</td><td class="n">${g.payments.length?g.payments.map(p=>`<b class="g">${fmt(p.amount)}</b><br><small>${dd(p.date)} · дал ${esc(p.by||"?")}</small>`).join("<br>"):'<span style="color:var(--muted)">—</span>'}</td><td class="n"><b class="${g.balance>0?(w.overdue?"r":"a"):g.balance<0?"r":"g"}">${g.balance>0?"−"+fmt(g.balance):g.balance<0?"+"+fmt(-g.balance):"0"}</b></td>`)}).join("");
+      const drvRow=row("🚗 Водитель",days.map(d=>{const x=byDay[d];return `<td class="c">${x?`${esc(x.driver||"—")}${x.driver2?"<br>+"+esc(x.driver2):""}<br><small>${fmt(x.sal_d)}${x.bd?"+"+x.bd:""}</small>`:""}</td>`}).join(""),`<td colspan="4" class="n"><small style="color:var(--muted)">получают в день смены</small></td>`);
+      const ng=(w.no_guard_days||[]);
+      return `<article class="card" style="margin-bottom:14px"><div class="dh"><b>Неделя ${dd(w.week)} — ${dd(addD(w.week,6))}</b><span style="color:var(--muted)">выплата охране: Пн–Ср ${dd(w.pay_from)}–${dd(w.pay_to)}</span>${w.week<=today&&!w.overdue&&w.pay_from<=today?'<span class="a">идёт выплата</span>':""}</div>
+       <div class="tablebox"><table class="cal"><thead><tr><th></th>${days.map((d,i)=>`<th class="c ${d===today?"today":""}">${DW[i]}<br><small>${dd(d)}</small></th>`).join("")}<th class="n">Смен</th><th class="n">Начислено</th><th class="n">Выдано (кто дал)</th><th class="n">Долг</th></tr></thead>
+       <tbody>${gRows||`<tr><td colspan="12" style="color:var(--muted)">Нет смен охраны</td></tr>`}${drvRow}</tbody></table></div>
+       ${ng.length?`<div class="note a">⚠ Охранник не указан в смене: ${ng.map(dd).join(", ")} — эти смены никому не начислены.</div>`:""}
+       ${(w.unassigned_payments||[]).map(p=>`<div class="note a">⚠ Выдано ${fmt(p.amount)} L ${dd(p.date)} (дал ${esc(p.by||"?")}), но не указано кому${p.comment?` · «${esc(p.comment)}»`:""}</div>`).join("")}
+      </article>`}).join("")}
+    <article class="card"><h2>Водители за период</h2><div class="tablebox"><table><thead><tr><th>Водитель</th><th class="n">Смен</th><th class="n">Машин</th><th class="n">Ставка</th><th class="n">Бонусы</th><th class="n">Итого получил</th></tr></thead><tbody>${(P.drivers||[]).map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${fmt(r.shifts)}</td><td class="n">${fmt(r.cars)}</td><td class="n">${lei(r.sal)}</td><td class="n">${lei(r.bonus)}</td><td class="n"><b>${lei(r.total)}</b></td></tr>`).join("")}</tbody></table></div></article>
+    <p class="note">Ставки: Fedea и Petru — 600 L, Grisha — 1 000 L за смену; водители — 1 500 L + бонус (15+ машин 100, 25+ — 200, 35+ — 300). Выплатой охране считаются только реальные суммы, выданные Пн–Ср (не дефолтные 600). Неделя Пн–Вс, выплата за неё — в Пн–Ср следующей недели; после среды долг подсвечивается красным.</p>`;
   } else if(ptab==="money"){
     const oe=d.other_expenses||[],he=d.hq_expenses||[];
     body=`<div class="kpis"><div class="kpi"><span>Выручка</span><div class="num g">${eur(T.inc_eur)}</div><em>${lei(T.lei)} · ${fmt(T.eur)} € · ${fmt(T.usd)} $ · карта ${lei(T.card)}</em></div>
@@ -401,7 +475,7 @@ async function load(){
   const[f,t]=range(period);
   if($("#app").innerHTML)$("#app").classList.add("skel");
   try{
-    if(route==="parking"){const[d,k]=await Promise.all([rpc("hq_parking",{p_from:f,p_to:t}),rpc("hq_kopilka")]);renderParking(d,k)}
+    if(route==="parking"){const[d,k,pr]=await Promise.all([rpc("hq_parking",{p_from:f,p_to:t}),rpc("hq_kopilka"),rpc("hq_payroll",{p_from:f,p_to:t})]);pay=pr;renderParking(d,k)}
     else if(route==="apartments"){renderApartments(await rpc("hq_apartments",{p_from:f,p_to:t}))}
     else if(route==="travel"){renderTravel(await rpc("hq_travel",{p_from:f,p_to:t}))}
     else if(route==="tennis"){renderTennis(await rpc("hq_shop",{p_from:f,p_to:t}))}
