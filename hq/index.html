@@ -411,6 +411,10 @@ function renderApartments(d){
       <div class="kpi"><span>Загрузка</span><div class="num">${fmt(T.occ)}%</div><em>${fmt(T.nights)} ночей из ${fmt((T.apts||0)*d.days)}</em></div>
       <div class="kpi"><span>Средняя цена ночи</span><div class="num">${T.adr?eur(T.adr):"—"}</div><em>по броням с ценой</em></div>
       <div class="kpi"><span>Брони / отмены</span><div class="num">${fmt(T.bookings)} / <b style="color:var(--red,#F87171)">${fmt(T.cancelled)}</b></div><em>отмены с заездом в периоде</em></div></div>
+      ${(()=>{const AR=d.arina||{total_lei:0,by_cat:[]},FX=d.fx||20.15,pay=(d.payroll||[]).reduce((a,r)=>a+(+r.total||0),0),net=(T.rev||0)-(T.com||0)-(AR.total_lei||0)/FX-pay/FX;
+        return `<div class="kpis"><div class="kpi"><span>Расходы (таблица Арины)</span><div class="num r">${eur((AR.total_lei||0)/FX)}</div><em>${(AR.by_cat||[]).map(c=>`${esc(c.cat)} ${lei(c.lei)}`).join(" · ")||"нет записей"}</em></div>
+        <div class="kpi"><span>Зарплаты команды</span><div class="num r">${eur(pay/FX)}</div><em>${lei(pay)} по таблице Арины</em></div>
+        <div class="kpi"><span>Прибыль ≈</span><div class="num ${net>=0?"g":"r"}">${eur(net)}</div><em>выручка − комиссия Booking − расходы − зарплаты; без аренды собственникам</em></div></div>`})()}
       <article class="card"><h2>По квартирам</h2><div class="tablebox"><table><thead><tr><th>Квартира</th><th>Сейчас</th><th class="n">Ночей</th><th class="n">Загрузка</th><th class="n">Выручка</th><th class="n">€/ночь</th><th class="n">Броней</th><th class="n">Отмен</th><th>Следующий заезд</th></tr></thead><tbody>
       ${(d.per||[]).map(a=>`<tr><td>${esc(a.name)}${a.no_price?` <span class="a" title="броней без цены">⚠${a.no_price}</span>`:""}</td><td>${a.busy?'<span class="g">занята</span>':'<span style="color:var(--muted)">свободна</span>'}</td><td class="n">${fmt(a.nights)}</td><td class="n ${a.occ<30?"r":a.occ>=70?"g":""}">${fmt(a.occ)}%</td><td class="n"><b>${eur(a.rev)}</b></td><td class="n">${a.adr?eur(a.adr):"—"}</td><td class="n">${fmt(a.bookings)}</td><td class="n">${fmt(a.cancelled)}</td><td>${esc(a.next_in||"—")}</td></tr>`).join("")}
       </tbody></table></div><div class="note">⚠ — прямые брони (закрыты нами) без суммы: считаются по 50 € за ночь.</div></article>`;
@@ -452,10 +456,11 @@ function renderTravel(d){
     const N=d.pnl||{},FX=20.15;
     const romaSheet=(d.payroll||[]).filter(r=>r.person==="Рома").reduce((a,r)=>a+(+r.total||0),0);
     const drv=(+N.drivers_lei||0)>0?+N.drivers_lei:romaSheet;
-    const costL=(+N.order_costs_lei||0)+(+N.salaries_lei||0)+drv, net=(+N.rev_eur||0)-costL/FX;
+    const AR=d.arina||{total_lei:0,by_cat:[]};
+    const costL=(+AR.total_lei||0)+(+N.salaries_lei||0)+drv, net=(+N.rev_eur||0)-costL/FX;
     body=`<div class="kpis">
       <div class="kpi"><span>Выручка</span><div class="num g">${eur(N.rev_eur)}</div><em>сумма заказов за период</em></div>
-      <div class="kpi"><span>Расходы по заказам</span><div class="num r">${eur((N.order_costs_lei||0)/FX)}</div><em>${lei(N.order_costs_lei)} — поле «расход» в заявках (топливо, еда, билеты)</em></div>
+      <div class="kpi"><span>Расходы (таблица Арины)</span><div class="num r">${eur((AR.total_lei||0)/FX)}</div><em>${(AR.by_cat||[]).map(c=>`${esc(c.cat)} ${lei(c.lei)}`).join(" · ")||"нет записей"} · в заявках указано ${lei(N.order_costs_lei)}</em></div>
       <div class="kpi"><span>Зарплаты</span><div class="num r">${eur(((+N.salaries_lei||0)+drv)/FX)}</div><em>Ася, Миша, Саша ${lei(N.salaries_lei)} + водители по выходам ${lei(drv)}${(+N.drivers_lei||0)>0?" (700 L/день)":" (по таблице)"}</em></div>
       <div class="kpi"><span>Прибыль ≈</span><div class="num ${net>=0?"g":"r"}">${eur(net)}</div><em>без амортизации машин</em></div></div>
      <div class="grid">${payrollCard("Команда Travel Moldova",d.payroll,"Ася — гид, Миша — менеджер, Саша — водитель, Рома — водитель по выходам. Из таблицы Арины, выдаются по пятницам. Рома и Денис (как водитель) — 700 L за день выезда, считается по отметкам «кто выполнил».")}</div>`;
