@@ -17,9 +17,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 header h1{margin:0;font-size:26px}
 header small{color:var(--muted);font-size:13px;display:block}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:var(--muted);font:700 13px Manrope;padding:8px 12px;border-radius:9px;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--muted);font:700 13px inherit;padding:8px 12px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--panel2);color:var(--text)}
-.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 12px;font:700 13px Manrope;cursor:pointer}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 12px;font:700 13px inherit;cursor:pointer}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .kpi span{color:var(--muted);font-size:13px;font-weight:600}
@@ -29,7 +29,7 @@ header small{color:var(--muted);font-size:13px;display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card h2{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.tag{margin-left:auto;font:700 11px Manrope;padding:4px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.tag{margin-left:auto;font:700 11px inherit;padding:4px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
 .tag.ok{color:var(--green)}.tag.warn{color:var(--amber)}
 .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .m{background:var(--panel2);border-radius:12px;padding:10px 12px}
@@ -51,11 +51,32 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tablebox{overflow-x:auto}
 .login{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .login input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px;font:700 22px 'Space Grotesk';letter-spacing:8px;text-align:center}
-.login button{background:#2563EB;color:#fff;border:0;border-radius:12px;padding:14px;font:800 15px Manrope;cursor:pointer}
+.login button{background:#2563EB;color:#fff;border:0;border-radius:12px;padding:14px;font:800 15px inherit;cursor:pointer}
 .err{color:var(--red);font-size:13px;min-height:18px}
 .full{grid-column:1/-1}
 a{color:var(--blue)}
 .skel{opacity:.5}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+nav.tabs a{padding:9px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font:700 14px inherit;text-decoration:none}
+nav.tabs a.on{color:var(--text);background:var(--panel2);border-color:#3B5280}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sub button{border:1px solid var(--line);background:transparent;color:var(--muted);font:700 13px inherit;padding:7px 12px;border-radius:999px;cursor:pointer}
+.sub button.on{background:#1E3A8A;color:#fff;border-color:#1E3A8A}
+details.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+details.day summary{cursor:pointer;display:grid;grid-template-columns:110px 1fr 90px 90px 90px;gap:10px;align-items:center;font-size:14px;list-style:none}
+details.day summary::-webkit-details-marker{display:none}
+details.day .inner{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+details.day .inner .list div{border-bottom:1px dashed var(--line)}
+@media(max-width:640px){details.day summary{grid-template-columns:1fr 1fr;}}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+form.add label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:700}
+form.add input,form.add select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:600 15px inherit;min-width:0}
+.btn{border:0;border-radius:10px;padding:11px 14px;font:800 14px inherit;cursor:pointer;color:#fff;background:#2563EB}
+.btn.green{background:#059669}.btn.red{background:#DC2626}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:6px 10px;font-size:12px}
+.jar{display:flex;flex-direction:column;gap:12px}
+.bal{display:flex;gap:10px;flex-wrap:wrap}
+.bal .m{min-width:120px}
 </style>
 </head>
 <body>
@@ -83,9 +104,7 @@ function range(p){const d=new Date(),iso=x=>new Date(x.getTime()-x.getTimezoneOf
 function loginView(msg){
   $("#app").innerHTML=`<form class="login" id="lf"><h1 style="margin:0">Denny HQ</h1><div class="note">Вход по PIN владельца (тот же, что в приложении парковки).</div>
   <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••••" aria-label="PIN">
-  <div class="err" id="er">${esc(msg||"")}</div><button type="submit">Войти</button>
-  <a href="#" id="forgot" style="text-align:center;font-size:13px">Забыли PIN?</a></form>`;
-  $("#forgot").onclick=e=>{e.preventDefault();resetView()};
+  <div class="err" id="er">${esc(msg||"")}</div><button type="submit">Войти</button></form>`;
   $("#pin").focus();
   $("#lf").onsubmit=async e=>{e.preventDefault();$("#er").textContent="";
     try{const r=await rpc("app_login",{p_pin:$("#pin").value});
@@ -116,30 +135,41 @@ function resetView(){
 function bars(series,key,cls,suffix){if(!series||!series.length)return"";const mx=Math.max(1,...series.map(s=>s[key]||0));
   return `<div class="chart ${cls||""}">`+series.map(s=>`<i style="height:${Math.max(2,(s[key]||0)/mx*100)}%" data-t="${s.d.slice(5)}: ${fmt(s[key])}${suffix||""}"></i>`).join("")+"</div>"}
 
-function render(d){
+
+const BIZ={personal:"Личное",parking:"Парковка",apartments:"Квартиры",travel:"Travel Moldova",sunup:"SunUp",luggage:"Камера хранения",kevot:"KEVOT",tennis:"Tennis Trainer",house:"Дом Бачой",other:"Другое"};
+const CH={meta:"Meta (FB/IG)",google:"Google Ads",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",telegram:"Telegram"};
+const CATS=["Еда","Топливо","Авто","Аренда","Коммуналка","Зарплаты","Реклама","Ремонт","Связь и интернет","Подписки","Налоги","Семья","Дети","Здоровье","Одежда","Развлечения","Путешествия","Подарки","Банк/комиссии","Другое"];
+let route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];
+let ptab="days";
+window.addEventListener("hashchange",()=>{route=(location.hash.replace(/^#\/?/,"")||"home").split("/")[0];load()});
+const lei=n=>n==null||n===""?"—":fmt(n)+" L";
+const money=(v,c)=>v==null||v===0?"":`${fmt(v)} ${c==="EUR"||c==="eur"?"€":c==="USD"||c==="usd"?"$":"L"}`;
+function shell(inner,sub){const[f,t]=range(period);
+  return `<div class="wrap"><header><div><h1>Denny HQ</h1><small>${f===t?f:f+" — "+t}${sub?" · "+sub:""}</small></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="seg">
+   ${[["today","Сегодня"],["7d","7 дней"],["month","Месяц"],["prev","Прошлый мес."],["year","Год"]].map(([k,l])=>`<button type="button" data-p="${k}" class="${k===period?"on":""}">${l}</button>`).join("")}
+  </div><button type="button" class="iconbtn" id="rf">Обновить</button><button type="button" class="iconbtn" id="lo">Выйти</button></div></header>
+  <nav class="tabs">${[["home","Обзор"],["parking","Парковка"],["kopilka","Копилка"],["expenses","Расходы"]].map(([k,l])=>`<a href="#/${k}" class="${route===k?"on":""}">${l}</a>`).join("")}</nav>
+  ${inner}</div>`}
+function wire(){document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{period=b.dataset.p;load()});
+  $("#rf").onclick=load;
+  $("#lo").onclick=async()=>{try{await rpc("app_logout")}catch(_){ }token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView()}}
+
+/* ---------- OVERVIEW ---------- */
+function renderHome(d){
   const P=d.parking||{},A=d.apartments||{},T=d.travel||{},K=d.kevot||{},M=d.marketing||[];
   const pProfit=(P.revenue_eur||0)-(P.shift_costs_eur||0)-(P.other_costs_eur||0)-(P.rent_est_eur||0);
   const totalRev=(P.revenue_eur||0)+(A.revenue_eur||0)+(T.revenue_eur||0);
   const adSpend=M.reduce((s,x)=>s+(+x.spend_eur||0),0);
-  const byBiz={};M.forEach(x=>{(byBiz[x.business]=byBiz[x.business]||[]).push(x)});
-  const bizName={parking:"Парковка",apartments:"Квартиры",travel:"Travel Moldova",sunup:"SunUp",luggage:"Камера хранения",kevot:"KEVOT",tennis:"Tennis Trainer"};
-  const chName={meta:"Meta (FB/IG)",google:"Google Ads",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",telegram:"Telegram"};
-  const [f,t]=[d.from,d.to];
-  $("#app").innerHTML=`<div class="wrap">
-  <header><div><h1>Denny HQ</h1><small>${f===t?f:f+" — "+t} · курс BNM: 1 € = ${(+d.fx.eur).toFixed(2)} лей · обновлено ${new Date(d.generated_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="seg">
-   ${[["today","Сегодня"],["7d","7 дней"],["month","Месяц"],["prev","Прошлый мес."],["year","Год"]].map(([k,l])=>`<button type="button" data-p="${k}" class="${k===period?"on":""}">${l}</button>`).join("")}
-  </div><button type="button" class="iconbtn" id="rf">Обновить</button><button type="button" class="iconbtn" id="lo">Выйти</button></div></header>
-
+  $("#app").innerHTML=shell(`
   <section class="kpis">
    <div class="kpi"><span>Выручка всех бизнесов</span><div class="num">${eur(totalRev)}</div><em>парковка + квартиры (Booking) + Travel Moldova</em></div>
    <div class="kpi"><span>Прибыль парковки (оценка)</span><div class="num ${pProfit>=0?"g":"r"}">${eur(pProfit)}</div><em>выручка − смены − расходы − аренда</em></div>
    <div class="kpi"><span>Реклама за период</span><div class="num a">${eur(adSpend)}</div><em>Google + Meta по подключённым кабинетам</em></div>
    <div class="kpi"><span>Сейчас</span><div class="num">${fmt(P.on_lot)} <small style="font-size:14px;color:var(--muted)">машин</small> · ${fmt(A.occupied_today)}/${fmt(A.apartments)} <small style="font-size:14px;color:var(--muted)">кв.</small></div><em>на парковке · занято квартир сегодня</em></div>
   </section>
-
   <div class="grid">
-   <article class="card"><h2><span class="dot" style="background:var(--blue)"></span>Парковка Aeropark<span class="tag ok">онлайн</span></h2>
+   <article class="card"><h2><span class="dot" style="background:var(--blue)"></span><a href="#/parking" style="color:inherit;text-decoration:none">Парковка Aeropark →</a><span class="tag ok">онлайн</span></h2>
     <div class="rows">
      <div class="m"><b class="g">${eur(P.revenue_eur)}</b><span>выручка (нал+карта)</span></div>
      <div class="m"><b class="${pProfit>=0?"g":"r"}">${eur(pProfit)}</b><span>прибыль, оценка</span></div>
@@ -150,7 +180,6 @@ function render(d){
     </div>
     <div class="note">Выручка по дням, последние 30 дней</div>${bars(P.series,"eur","","€")}
    </article>
-
    <article class="card"><h2><span class="dot" style="background:var(--violet)"></span>Квартиры<span class="tag ok">онлайн</span></h2>
     <div class="rows">
      <div class="m"><b class="g">${eur(A.revenue_eur)}</b><span>выручка Booking · комиссия ${eur(A.commission_eur)}</span></div>
@@ -160,10 +189,9 @@ function render(d){
      <div class="m"><b class="${A.cleanings_open?"a":""}">${fmt(A.cleanings_open)}</b><span>уборок сегодня не закрыто</span></div>
      <div class="m"><b class="${A.repairs_open?"a":""}">${fmt(A.repairs_open)}</b><span>открытых ремонтов</span></div>
     </div>
-    ${A.direct_no_price?`<div class="note a">⚠ ${fmt(A.direct_no_price)} прямых броней без суммы — их выручки здесь нет. Вносите сумму в приложении «Квартиры».</div>`:""}
+    ${A.direct_no_price?`<div class="note a">⚠ ${fmt(A.direct_no_price)} прямых броней без суммы — их выручки здесь нет.</div>`:""}
     <div class="note">Занято квартир по дням, последние 30 дней</div>${bars(A.series,"occ","occ"," кв.")}
    </article>
-
    <article class="card"><h2><span class="dot" style="background:var(--green)"></span>Travel Moldova<span class="tag ok">онлайн</span></h2>
     <div class="rows">
      <div class="m"><b class="g">${eur(T.revenue_eur)}</b><span>сумма заказов за период</span></div>
@@ -173,40 +201,126 @@ function render(d){
     </div>
     <div class="list">${(T.next||[]).map(x=>`<div><span>${esc(x.date.slice(5))} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.what)}</span><b>${esc(x.price||"")}€</b></div>`).join("")||'<div><span>Нет предстоящих заказов</span></div>'}</div>
    </article>
-
    <article class="card"><h2><span class="dot" style="background:var(--orange)"></span>SunUp Travel Agency<span class="tag warn">строим</span></h2>
-    <div class="note">Выездной туризм с февраля 2027. Здесь появятся заявки с сайта и бота, продажи, комиссия и конверсия, когда заработает CRM агентства.</div>
-    <div class="rows"><div class="m"><b>—</b><span>заявок</span></div><div class="m"><b>—</b><span>продаж / комиссия</span></div></div>
-   </article>
-
+    <div class="note">Выездной туризм с февраля 2027. Здесь появятся заявки, продажи и комиссия, когда заработает CRM агентства.</div></article>
    <article class="card"><h2><span class="dot" style="background:var(--amber)"></span>Камера хранения DropNGo<span class="tag warn">подключить</span></h2>
-    <div class="note">Данные админки камеры хранения пока живут на хостинге отдельно. Подключу, когда сведём их в одну базу: приёмки, выдачи, выручка за день.</div>
-   </article>
-
+    <div class="note">Данные админки камеры хранения пока отдельно на хостинге — подключу следующим шагом.</div></article>
    <article class="card"><h2><span class="dot" style="background:#94A3B8"></span>KEVOT AI<span class="tag ok">онлайн</span></h2>
     <div class="rows"><div class="m"><b>${fmt(K.leads_period)}</b><span>заявок за период</span></div><div class="m"><b>${fmt(K.leads_total)}</b><span>всего заявок</span></div></div>
-    <div class="list">${(K.last||[]).map(x=>`<div><span>${esc(x.d)}</span><span style="flex:1">${esc(x.name)} ${x.company?"· "+esc(x.company):""}</span><span>${esc(x.source||"")}</span></div>`).join("")||'<div><span>Пока нет заявок с сайта</span></div>'}</div>
-   </article>
-
+    <div class="list">${(K.last||[]).map(x=>`<div><span>${esc(x.d)}</span><span style="flex:1">${esc(x.name)} ${x.company?"· "+esc(x.company):""}</span></div>`).join("")||'<div><span>Пока нет заявок с сайта</span></div>'}</div></article>
    <article class="card full"><h2><span class="dot" style="background:var(--amber)"></span>Реклама и продвижение</h2>
     <div class="tablebox"><table><thead><tr><th>Бизнес</th><th>Канал</th><th class="n">Расход</th><th class="n">Клики</th><th class="n">Показы</th><th class="n">Конверсии</th><th class="n">€ за клик</th><th>Данные по</th></tr></thead><tbody>
-    ${M.length?M.map(x=>`<tr><td>${esc(bizName[x.business]||x.business)}</td><td>${esc(chName[x.channel]||x.channel)}</td><td class="n">${eur(x.spend_eur)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.impressions)}</td><td class="n">${fmt(x.leads)}</td><td class="n">${x.clicks?(x.spend_eur/x.clicks).toFixed(2)+" €":"—"}</td><td>${esc(x.last||"")}</td></tr>`).join(""):'<tr><td colspan="8">Нет данных о рекламе за этот период</td></tr>'}
-    </tbody></table></div>
-    <div class="note">Источник: Google Ads и Meta Ads (кабинет Aeropark). Кабинет Travel Moldova Ads и соцсети (Instagram, Facebook, TikTok через Metricool) подключаются следующим шагом. Обновление — раз в день.</div>
-   </article>
-  </div>
-  <p class="note" style="margin-top:18px">Все суммы в € по курсу BNM на последний день. Прибыль парковки — оценка: аренда 2 000 €/мес, если счёт не внесён в «Расходы».</p>
-  </div>`;
-  document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{period=b.dataset.p;load()});
-  $("#rf").onclick=load;
-  $("#lo").onclick=async()=>{try{await rpc("app_logout")}catch(_){ }token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView()};
+    ${M.length?M.map(x=>`<tr><td>${esc(BIZ[x.business]||x.business)}</td><td>${esc(CH[x.channel]||x.channel)}</td><td class="n">${eur(x.spend_eur)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.impressions)}</td><td class="n">${fmt(x.leads)}</td><td class="n">${x.clicks?(x.spend_eur/x.clicks).toFixed(2)+" €":"—"}</td><td>${esc(x.last||"")}</td></tr>`).join(""):'<tr><td colspan="8">Нет данных о рекламе за этот период</td></tr>'}
+    </tbody></table></div></article>
+  </div>`,`курс BNM: 1 € = ${(+d.fx.eur).toFixed(2)} лей`);wire()}
+
+/* ---------- PARKING ---------- */
+function renderParking(d,kop){
+  const T=d.totals||{},rE=d.fx.eur;
+  const tabs=[["days","Отчёты по дням"],["staff","Персонал и зарплаты"],["money","Деньги и расходы"],["marketing","Маркетинг"],["jar","Копилка"]];
+  let body="";
+  if(ptab==="days"){
+    body=(d.days.length?d.days.map(x=>{
+      const ex=(x.extras||[]).map(e=>`<div><span>${esc(e.desc||"доп.")}</span><b>${lei(e.amt)}</b></div>`).join("");
+      return `<details class="day"><summary><b>${esc(x.date)}</b><span>🚗 ${esc(x.driver||"—")}${x.driver2?" + "+esc(x.driver2):""} · 🛡 ${esc(x.guard||"—")}</span><span>${fmt(x.cars)} машин</span><span class="g">${eur(x.inc_eur)}</span><span class="r">−${eur(x.cost_eur)}</span></summary>
+      <div class="inner">
+       <div class="list"><b>Собрано по приложению</b><div><span>Лей</span><b>${lei(x.lei)}</b></div><div><span>Евро</span><b>${fmt(x.eur)} €</b></div><div><span>Доллары</span><b>${fmt(x.usd)} $</b></div><div><span>Карта</span><b>${lei(x.card)}</b></div><div><span>В долг</span><b class="a">${lei(x.debt)}</b></div></div>
+       <div class="list"><b>Сдал водитель (по факту)</b><div><span>Лей</span><b>${lei(x.real_lei)}</b></div><div><span>Евро</span><b>${fmt(x.real_eur)} €</b></div><div><span>Доллары</span><b>${fmt(x.real_usd)} $</b></div></div>
+       <div class="list"><b>Зарплаты и бонусы</b><div><span>Водитель ${esc(x.driver||"")}</span><b>${lei(x.sal_d)}${x.bd?" + "+fmt(x.bd):""}</b></div>${x.driver2?`<div><span>Водитель ${esc(x.driver2)}</span><b>${lei(x.sal_d2)}</b></div>`:""}<div><span>Охрана ${esc(x.guard||"")}</span><b>${lei(x.sal_g)}${x.bg?" + "+fmt(x.bg):""}</b></div></div>
+       <div class="list"><b>Расходы смены</b><div><span>Всего расходов</span><b>${lei(x.exp)}</b></div><div><span>в т.ч. солярка</span><b>${lei(x.fuel)}</b></div><div><span>мойка</span><b>${lei(x.wash)}</b></div>${ex}${x.comment?`<div><span>Комментарий</span><span>${esc(x.comment)}</span></div>`:""}</div>
+      </div></details>`}).join(""):'<p class="note">Нет смен за период</p>');
+  } else if(ptab==="staff"){
+    const rows=d.staff||[];
+    body=`<div class="card"><div class="tablebox"><table><thead><tr><th>Кто</th><th>Роль</th><th class="n">Смен</th><th class="n">Зарплата</th><th class="n">Бонусы</th><th class="n">Итого</th><th class="n">≈ €</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.role==="driver"?"Водитель":"Охрана"}</td><td class="n">${fmt(r.shifts)}</td><td class="n">${lei(r.sal)}</td><td class="n">${lei(r.bon)}</td><td class="n"><b>${lei(r.earned)}</b></td><td class="n">${eur(r.earned/rE)}</td></tr>`).join("")||'<tr><td colspan="7">Нет смен</td></tr>'}
+      <tr><td colspan="3"><b>Итого</b></td><td class="n">${lei(T.salaries_lei)}</td><td class="n">${lei(T.bonuses_lei)}</td><td class="n"><b>${lei((T.salaries_lei||0)+(T.bonuses_lei||0))}</b></td><td class="n">${eur(((T.salaries_lei||0)+(T.bonuses_lei||0))/rE)}</td></tr></tbody></table></div>
+      <div class="note">График смен:</div>
+      <div class="tablebox"><table><thead><tr><th>Дата</th><th>Водитель</th><th>Охрана</th><th class="n">Машин</th></tr></thead><tbody>${d.days.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.driver||"—")}${x.driver2?" + "+esc(x.driver2):""}</td><td>${esc(x.guard||"—")}</td><td class="n">${fmt(x.cars)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  } else if(ptab==="money"){
+    const oe=d.other_expenses||[],he=d.hq_expenses||[];
+    body=`<div class="kpis"><div class="kpi"><span>Выручка</span><div class="num g">${eur(T.inc_eur)}</div><em>${lei(T.lei)} · ${fmt(T.eur)} € · ${fmt(T.usd)} $ · карта ${lei(T.card)}</em></div>
+      <div class="kpi"><span>Зарплаты + бонусы</span><div class="num r">${eur(((T.salaries_lei||0)+(T.bonuses_lei||0))/rE)}</div><em>${lei((T.salaries_lei||0)+(T.bonuses_lei||0))}</em></div>
+      <div class="kpi"><span>Расходы смен</span><div class="num r">${eur((T.exp_lei||0)/rE)}</div><em>${lei(T.exp_lei)}, в т.ч. солярка ${lei(T.fuel_lei)}</em></div>
+      <div class="kpi"><span>Смен / машин</span><div class="num">${fmt(T.shifts)} / ${fmt(T.cars)}</div><em>средний чек ${T.cars?eur(T.inc_eur/T.cars):"—"}</em></div></div>
+      <div class="grid"><article class="card"><h2>Счета парковки (аренда, свет и др.)</h2><div class="list">${oe.map(e=>`<div><span>${esc(e.date)}</span><span style="flex:1">${esc(e.cat)} ${e.comment?"· "+esc(e.comment):""}</span><b>${fmt(e.amt)} ${esc(e.cur)}</b></div>`).join("")||"<div><span>Нет записей за период</span></div>"}</div><div class="note">Вносятся в приложении парковки → «Расходы».</div></article>
+      <article class="card"><h2>Ваши расходы по парковке</h2><div class="list">${he.map(e=>`<div><span>${esc(e.date)}</span><span style="flex:1">${esc(e.cat)} ${e.note?"· "+esc(e.note):""}</span><b>${money(e.amt,e.cur)}</b></div>`).join("")||"<div><span>Нет записей</span></div>"}</div><div class="note"><a href="#/expenses">Добавить в разделе «Расходы» →</a></div></article></div>`;
+  } else if(ptab==="marketing"){
+    const mk=d.marketing||[],sb=d.site_bookings||{},src=d.sources||[];
+    const sum=ch=>mk.filter(x=>x.channel===ch).reduce((a,x)=>({s:a.s+(+x.spend||0),c:a.c+(+x.clicks||0),l:a.l+(+x.leads||0)}),{s:0,c:0,l:0});
+    const g=sum("google"),m=sum("meta");
+    body=`<div class="kpis"><div class="kpi"><span>Google Ads</span><div class="num a">${eur(g.s)}</div><em>${fmt(g.c)} кликов · ${fmt(g.l)} конверсий · ${g.c?(g.s/g.c).toFixed(2)+" €/клик":""}</em></div>
+      <div class="kpi"><span>Meta (FB/IG)</span><div class="num a">${eur(m.s)}</div><em>${fmt(m.c)} переходов</em></div>
+      <div class="kpi"><span>Брони с сайта впереди</span><div class="num">${fmt(sb.upcoming)}</div><em>активные брони с датой заезда от сегодня</em></div>
+      <div class="kpi"><span>Стоимость машины из рекламы</span><div class="num">${T.cars?eur((g.s+m.s)/T.cars):"—"}</div><em>реклама ÷ все заехавшие машины</em></div></div>
+      <div class="grid"><article class="card"><h2>Брони с сайта по дате заезда</h2>${bars((sb.by_checkin||[]).map(x=>({d:x.d,n:x.n})),"n",""," бр.")}<div class="note">Сколько броней с сайта на каждый день заезда (период + 2 недели вперёд)</div></article>
+      <article class="card"><h2>Откуда пришли машины</h2><div class="list">${src.map(x=>`<div><span>${esc(x.source)}</span><b>${fmt(x.n)}</b></div>`).join("")||"<div><span>Нет данных</span></div>"}</div><div class="note">Источник отмечает водитель при регистрации машины. Почти у всех «не указан» — стоит попросить водителей выбирать источник.</div></article>
+      <article class="card full"><h2>Реклама по дням</h2><div class="tablebox"><table><thead><tr><th>Дата</th><th>Канал</th><th class="n">Расход</th><th class="n">Клики</th><th class="n">Показы</th><th class="n">Конверсии</th></tr></thead><tbody>${mk.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(CH[x.channel]||x.channel)}</td><td class="n">${eur(x.spend)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.impressions)}</td><td class="n">${fmt(x.leads)}</td></tr>`).join("")||'<tr><td colspan="6">Нет данных</td></tr>'}</tbody></table></div>
+      <div class="note">Соцсети (подписчики, охват, посты) подключаются следующим шагом через Metricool.</div></article></div>`;
+  } else if(ptab==="jar"){ body=jarCard("parking","Копилка парковки",kop.parking); }
+  $("#app").innerHTML=shell(`<div class="sub">${tabs.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===ptab?"on":""}">${l}</button>`).join("")}</div>${body}`,`курс BNM: 1 € = ${(+rE).toFixed(2)} лей`);
+  wire();document.querySelectorAll(".sub button").forEach(b=>b.onclick=()=>{ptab=b.dataset.t;renderParking(d,kop)});
+  if(ptab==="jar")wireJar();
 }
+
+/* ---------- KOPILKA ---------- */
+function jarCard(jar,title,J){J=J||{balance:{},items:[]};const b=J.balance||{};
+  return `<article class="card jar" data-jar="${jar}"><h2>${esc(title)}</h2>
+   <div class="bal">${["EUR","USD","MDL"].map(c=>`<div class="m"><b class="${(b[c]||0)<0?"r":"g"}">${fmt(b[c]||0)} ${c==="EUR"?"€":c==="USD"?"$":"L"}</b><span>${c}</span></div>`).join("")}</div>
+   <form class="add jarform" style="margin:0"><label>Сумма<input name="amount" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+    <label>Валюта<select name="currency"><option>EUR</option><option>USD</option><option>MDL</option></select></label>
+    <label>Комментарий<input name="note" maxlength="200" placeholder="за что"></label>
+    <button class="btn green" type="submit" data-sign="1">＋ Положить</button><button class="btn red" type="submit" data-sign="-1">− Снять</button></form>
+   <div class="err jerr"></div>
+   <div class="list">${(J.items||[]).map(x=>`<div><span>${new Date(x.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span style="flex:1">${esc(x.note||"")}</span><b class="${x.amount<0?"r":"g"}">${x.amount>0?"+":""}${fmt(x.amount)} ${esc(x.currency)}</b></div>`).join("")||"<div><span>Пока пусто</span></div>"}</div></article>`}
+function wireJar(){document.querySelectorAll("form.jarform").forEach(f=>{let sign=1;
+  f.querySelectorAll("button[data-sign]").forEach(b=>b.onclick=()=>{sign=+b.dataset.sign});
+  f.onsubmit=async e=>{e.preventDefault();const jar=f.closest("[data-jar]").dataset.jar,err=f.parentElement.querySelector(".jerr");err.textContent="";
+    const amt=parseFloat(f.amount.value);if(!(amt>0)){err.textContent="Введите сумму";return}
+    if(sign<0&&!confirm(`Снять ${amt} ${f.currency.value} из копилки?`))return;
+    try{await rpc("hq_kopilka_add",{p_jar:jar,p_amount:sign*amt,p_currency:f.currency.value,p_note:f.note.value});load()}catch(x){err.textContent="Ошибка: "+x.message}}})}
+function renderKopilka(k){
+  $("#app").innerHTML=shell(`<div class="grid">${jarCard("parking","Копилка парковки",k.parking)}${jarCard("audi","Копилка Audi",k.audi)}</div>
+   <p class="note">Это те же копилки, что в Telegram-приложении. «Положить» — плюс, «Снять» — минус; баланс считается по каждой валюте отдельно.</p>`);wire();wireJar()}
+
+/* ---------- EXPENSES ---------- */
+function renderExpenses(x){
+  const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const items=x.items||[],bb=x.by_business||{},bc=x.by_category||{};
+  const total=Object.values(bb).reduce((a,v)=>a+(+v||0),0);
+  const cats=[...new Set([...CATS,...(x.categories||[])])];
+  $("#app").innerHTML=shell(`
+  <form class="add" id="ef">
+   <label>Дата<input name="date" type="date" value="${today}" required></label>
+   <label>Бизнес<select name="business">${Object.entries(BIZ).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+   <label>На что<input name="category" list="cats" required maxlength="60" placeholder="напр. Топливо"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+   <label>Сумма<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+   <label>Валюта<select name="currency"><option>MDL</option><option>EUR</option><option>USD</option></select></label>
+   <label>Комментарий<input name="note" maxlength="300"></label>
+   <button class="btn" type="submit">Добавить расход</button></form>
+  <div class="err" id="eerr"></div>
+  <div class="kpis"><div class="kpi"><span>Всего за период</span><div class="num r">${eur(total)}</div><em>${items.length} записей</em></div>
+   <div class="kpi"><span>По бизнесам</span><div class="list" style="margin-top:6px">${Object.entries(bb).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(BIZ[k]||k)}</span><b>${eur(v)}</b></div>`).join("")||"<div><span>—</span></div>"}</div></div>
+   <div class="kpi"><span>По категориям</span><div class="list" style="margin-top:6px">${Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<div><span>${esc(k)}</span><b>${eur(v)}</b></div>`).join("")||"<div><span>—</span></div>"}</div></div></div>
+  <article class="card"><h2>Записи</h2><div class="tablebox"><table><thead><tr><th>Дата</th><th>Бизнес</th><th>На что</th><th>Комментарий</th><th class="n">Сумма</th><th></th></tr></thead><tbody>
+   ${items.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(BIZ[e.business]||e.business)}</td><td>${esc(e.category)}</td><td>${esc(e.note||"")}</td><td class="n"><b>${money(e.amount,e.currency)}</b></td><td class="n"><button class="btn ghost" data-del="${e.id}" type="button" aria-label="Удалить">Удалить</button></td></tr>`).join("")||'<tr><td colspan="6">Нет расходов за период</td></tr>'}
+  </tbody></table></div></article>`);
+  wire();
+  $("#ef").onsubmit=async e=>{e.preventDefault();const f=e.target;$("#eerr").textContent="";
+    try{await rpc("hq_expense_add",{p_date:f.date.value,p_business:f.business.value,p_category:f.category.value,p_amount:parseFloat(f.amount.value),p_currency:f.currency.value,p_note:f.note.value});load()}catch(x){$("#eerr").textContent="Ошибка: "+x.message}};
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Удалить запись?"))return;try{await rpc("hq_expense_delete",{p_id:+b.dataset.del});load()}catch(x){alert(x.message)}});
+}
+
 async function load(){
   if(!token)return loginView();
   const[f,t]=range(period);
   if($("#app").innerHTML)$("#app").classList.add("skel");
-  try{const d=await rpc("hq_data",{p_from:f,p_to:t});$("#app").classList.remove("skel");render(d)}
-  catch(e){$("#app").classList.remove("skel");if(/forbidden|JWT|session/i.test(e.message)){token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView("Войдите заново")}else{$("#app").innerHTML=`<div class="wrap"><p class="r">Ошибка загрузки: ${esc(e.message)}</p><button class="iconbtn" onclick="location.reload()">Повторить</button></div>`}}
+  try{
+    if(route==="parking"){const[d,k]=await Promise.all([rpc("hq_parking",{p_from:f,p_to:t}),rpc("hq_kopilka")]);renderParking(d,k)}
+    else if(route==="kopilka"){renderKopilka(await rpc("hq_kopilka"))}
+    else if(route==="expenses"){renderExpenses(await rpc("hq_expenses",{p_from:f,p_to:t}))}
+    else{renderHome(await rpc("hq_data",{p_from:f,p_to:t}))}
+    $("#app").classList.remove("skel");
+  }catch(e){$("#app").classList.remove("skel");if(/forbidden|JWT|session/i.test(e.message)){token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView("Войдите заново")}else{$("#app").innerHTML=`<div class="wrap"><p class="r">Ошибка загрузки: ${esc(e.message)}</p><button class="iconbtn" onclick="location.reload()">Повторить</button></div>`}}
 }
 load();
 </script>
