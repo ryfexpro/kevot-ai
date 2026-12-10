@@ -149,7 +149,7 @@ function shell(inner,sub){const[f,t]=range(period);
   <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="seg">
    ${[["today","Сегодня"],["7d","7 дней"],["month","Месяц"],["prev","Прошлый мес."],["year","Год"]].map(([k,l])=>`<button type="button" data-p="${k}" class="${k===period?"on":""}">${l}</button>`).join("")}
   </div><button type="button" class="iconbtn" id="rf">Обновить</button><button type="button" class="iconbtn" id="lo">Выйти</button></div></header>
-  <nav class="tabs">${[["home","Обзор"],["parking","Парковка"],["kopilka","Копилка"],["expenses","Расходы"]].map(([k,l])=>`<a href="#/${k}" class="${route===k?"on":""}">${l}</a>`).join("")}</nav>
+  <nav class="tabs">${[["home","Обзор"],["parking","Парковка"],["apartments","Квартиры"],["travel","Travel Moldova"],["kopilka","Копилка"],["expenses","Расходы"]].map(([k,l])=>`<a href="#/${k}" class="${route===k?"on":""}">${l}</a>`).join("")}</nav>
   ${inner}</div>`}
 function wire(){document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{period=b.dataset.p;load()});
   $("#rf").onclick=load;
@@ -180,7 +180,7 @@ function renderHome(d){
     </div>
     <div class="note">Выручка по дням, последние 30 дней</div>${bars(P.series,"eur","","€")}
    </article>
-   <article class="card"><h2><span class="dot" style="background:var(--violet)"></span>Квартиры<span class="tag ok">онлайн</span></h2>
+   <article class="card"><h2><span class="dot" style="background:var(--violet)"></span><a href="#/apartments" style="color:inherit;text-decoration:none">Квартиры →</a><span class="tag ok">онлайн</span></h2>
     <div class="rows">
      <div class="m"><b class="g">${eur(A.revenue_eur)}</b><span>выручка Booking · комиссия ${eur(A.commission_eur)}</span></div>
      <div class="m"><b>${fmt(A.occupancy_pct)}%</b><span>загрузка · ${fmt(A.nights)} ночей</span></div>
@@ -192,7 +192,7 @@ function renderHome(d){
     ${A.direct_no_price?`<div class="note a">⚠ ${fmt(A.direct_no_price)} прямых броней без суммы — их выручки здесь нет.</div>`:""}
     <div class="note">Занято квартир по дням, последние 30 дней</div>${bars(A.series,"occ","occ"," кв.")}
    </article>
-   <article class="card"><h2><span class="dot" style="background:var(--green)"></span>Travel Moldova<span class="tag ok">онлайн</span></h2>
+   <article class="card"><h2><span class="dot" style="background:var(--green)"></span><a href="#/travel" style="color:inherit;text-decoration:none">Travel Moldova →</a><span class="tag ok">онлайн</span></h2>
     <div class="rows">
      <div class="m"><b class="g">${eur(T.revenue_eur)}</b><span>сумма заказов за период</span></div>
      <div class="m"><b>${fmt(T.orders)}</b><span>трансферов ${fmt(T.transfers)} · экскурсий ${fmt(T.excursions)}</span></div>
@@ -310,12 +310,75 @@ function renderExpenses(x){
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Удалить запись?"))return;try{await rpc("hq_expense_delete",{p_id:+b.dataset.del});load()}catch(x){alert(x.message)}});
 }
 
+
+/* ---------- shared bits ---------- */
+function mkTable(mk){return `<div class="tablebox"><table><thead><tr><th>Дата</th><th>Канал</th><th class="n">Расход</th><th class="n">Клики</th><th class="n">Конверсии</th></tr></thead><tbody>${mk.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(CH[x.channel]||x.channel)}</td><td class="n">${eur(x.spend)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.leads)}</td></tr>`).join("")||'<tr><td colspan="5">Реклама по этому бизнесу пока не подключена</td></tr>'}</tbody></table></div>`}
+function myExp(he){return `<div class="list">${he.map(e=>`<div><span>${esc(e.date)}</span><span style="flex:1">${esc(e.cat)} ${e.note?"· "+esc(e.note):""}</span><b>${money(e.amt,e.cur)}</b></div>`).join("")||"<div><span>Нет записей</span></div>"}</div><div class="note"><a href="#/expenses">Добавить в разделе «Расходы» →</a></div>`}
+function subTabs(tabs,cur,cb){return `<div class="sub">${tabs.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div>`}
+function wireSub(cb){document.querySelectorAll(".sub button").forEach(b=>b.onclick=()=>cb(b.dataset.t))}
+const SRC={booking:"Booking",extra:"Прямые",airbnb:"Airbnb"};
+
+/* ---------- APARTMENTS ---------- */
+let atab="apts";
+function renderApartments(d){
+  const T=d.totals||{};let body="";
+  if(atab==="apts"){
+    body=`<div class="kpis">
+      <div class="kpi"><span>Выручка</span><div class="num g">${eur(T.rev)}</div><em>комиссия Booking ${eur(T.com)}</em></div>
+      <div class="kpi"><span>Загрузка</span><div class="num">${fmt(T.occ)}%</div><em>${fmt(T.nights)} ночей из ${fmt((T.apts||0)*d.days)}</em></div>
+      <div class="kpi"><span>Средняя цена ночи</span><div class="num">${T.adr?eur(T.adr):"—"}</div><em>по броням с ценой</em></div>
+      <div class="kpi"><span>Брони / отмены</span><div class="num">${fmt(T.bookings)} / <b style="color:var(--red,#F87171)">${fmt(T.cancelled)}</b></div><em>отмены с заездом в периоде</em></div></div>
+      <article class="card"><h2>По квартирам</h2><div class="tablebox"><table><thead><tr><th>Квартира</th><th>Сейчас</th><th class="n">Ночей</th><th class="n">Загрузка</th><th class="n">Выручка</th><th class="n">€/ночь</th><th class="n">Броней</th><th class="n">Отмен</th><th>Следующий заезд</th></tr></thead><tbody>
+      ${(d.per||[]).map(a=>`<tr><td>${esc(a.name)}${a.no_price?` <span class="a" title="броней без цены">⚠${a.no_price}</span>`:""}</td><td>${a.busy?'<span class="g">занята</span>':'<span style="color:var(--muted)">свободна</span>'}</td><td class="n">${fmt(a.nights)}</td><td class="n ${a.occ<30?"r":a.occ>=70?"g":""}">${fmt(a.occ)}%</td><td class="n"><b>${eur(a.rev)}</b></td><td class="n">${a.adr?eur(a.adr):"—"}</td><td class="n">${fmt(a.bookings)}</td><td class="n">${fmt(a.cancelled)}</td><td>${esc(a.next_in||"—")}</td></tr>`).join("")}
+      </tbody></table></div><div class="note">⚠ — прямые брони без суммы: их выручки в отчёте нет. Попросите админов вносить цену.</div></article>`;
+  } else if(atab==="moves"){
+    body=`<div class="grid"><article class="card"><h2>Заезды на 7 дней (${(d.arrivals||[]).length})</h2><div class="list">${(d.arrivals||[]).map(x=>`<div><span>${esc(x.date.slice(5))} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.apt)} · ${esc(x.guest||"")} · ${fmt(x.guests)} чел · ${fmt(x.nights)} н.</span><b>${x.eur?eur(x.eur):"—"}</b></div>`).join("")||"<div><span>Нет заездов</span></div>"}</div></article>
+      <article class="card"><h2>Выезды на 3 дня</h2><div class="list">${(d.departures||[]).map(x=>`<div><span>${esc(x.date.slice(5))} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.apt)} · ${esc(x.guest||"")}</span></div>`).join("")||"<div><span>Нет выездов</span></div>"}</div></article>
+      <article class="card full"><h2>Занято квартир: 2 недели назад и месяц вперёд</h2>${bars(d.series,"occ","occ"," кв.")}</article></div>`;
+  } else if(atab==="staff"){
+    body=`<div class="grid"><article class="card"><h2>Персонал</h2><div class="tablebox"><table><thead><tr><th>Кто</th><th>Роль</th><th class="n">Уборок</th><th class="n">Выплачено</th></tr></thead><tbody>${(d.staff||[]).map(s=>`<tr><td>${esc(s.name)}</td><td>${s.role==="cleaner"?"Уборка":s.role==="admin"?"Админ":esc(s.role)}</td><td class="n">${fmt(s.cleanings)}</td><td class="n">${lei(s.paid)}</td></tr>`).join("")}</tbody></table></div><div class="note">Уборки — назначенные на человека за период; выплаты — отмеченные в приложении квартир.</div></article>
+      <article class="card"><h2>Ремонты</h2><div class="list">${(d.repairs||[]).map(r=>`<div><span>${esc(r.created||"")}</span><span style="flex:1">${esc(r.apt)} · ${esc(r.title)}</span><b class="${r.status==="done"?"g":"a"}">${r.status==="done"?"готово":"открыт"}${r.cost?" · "+lei(r.cost):""}</b></div>`).join("")||"<div><span>Нет открытых ремонтов</span></div>"}</div></article></div>`;
+  } else if(atab==="marketing"){
+    body=`<div class="grid"><article class="card"><h2>Откуда брони</h2><div class="list">${(d.by_source||[]).map(x=>`<div><span>${esc(SRC[x.source]||x.source)}</span><span style="flex:1">${fmt(x.bookings)} броней · ${fmt(x.nights)} ночей</span><b>${eur(x.rev)}</b></div>`).join("")}</div><div class="note">Прямые брони без цены не попадают в выручку.</div></article>
+      <article class="card"><h2>Ваши расходы по квартирам</h2>${myExp(d.hq_expenses||[])}</article>
+      <article class="card full"><h2>Реклама</h2>${mkTable(d.marketing||[])}</article></div>`;
+  }
+  $("#app").innerHTML=shell(subTabs([["apts","Квартиры"],["moves","Заезды и выезды"],["staff","Уборка и ремонты"],["marketing","Каналы и расходы"]],atab)+body);
+  wire();wireSub(t=>{atab=t;renderApartments(d)});
+}
+
+/* ---------- TRAVEL ---------- */
+let ttab="orders";
+function renderTravel(d){
+  const T=d.totals||{};let body="";
+  const kp=`<div class="kpis"><div class="kpi"><span>Сумма заказов</span><div class="num g">${eur(T.rev)}</div><em>средний чек ${T.avg?eur(T.avg):"—"}</em></div>
+    <div class="kpi"><span>Заказов</span><div class="num">${fmt(T.orders)}</div><em>трансферов ${fmt(T.transfers)} · экскурсий ${fmt(T.excursions)}</em></div>
+    <div class="kpi"><span>Пассажиров</span><div class="num">${fmt(T.people)}</div><em>выполнено ${fmt(T.done)} из ${fmt(T.orders)}</em></div>
+    <div class="kpi"><span>Без цены</span><div class="num ${T.zero_price?"a":""}">${fmt(T.zero_price)}</div><em>заказы с ценой 0 или пустой</em></div></div>`;
+  const row=x=>`<tr><td>${esc(x.date)} ${esc(x.time||"")}</td><td>${x.type==="excursion"?"Экскурсия":"Трансфер"}</td><td>${esc(x.what)}</td><td>${esc(x.name||"")}</td><td class="n">${esc(x.people||"")}</td><td class="n"><b>${x.price!=null?eur(x.price):"—"}</b></td>${x.done!==undefined?`<td>${x.done?'<span class="g">✓</span>':''}</td>`:""}</tr>`;
+  if(ttab==="orders"){
+    body=kp+`<div class="grid"><article class="card"><h2>Выручка по дням</h2>${bars(d.series,"eur","","€")}</article>
+      <article class="card"><h2>Популярное</h2><div class="list">${(d.top||[]).map(x=>`<div><span style="flex:1">${esc(x.what)}</span><span>${fmt(x.n)}×</span><b>${eur(x.rev)}</b></div>`).join("")||"<div><span>Нет заказов</span></div>"}</div></article>
+      <article class="card full"><h2>Заказы за период</h2><div class="tablebox"><table><thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Клиент</th><th class="n">Чел.</th><th class="n">Цена</th><th></th></tr></thead><tbody>${(d.orders||[]).map(row).join("")||'<tr><td colspan="7">Нет заказов</td></tr>'}</tbody></table></div></article></div>`;
+  } else if(ttab==="upcoming"){
+    body=`<article class="card"><h2>Впереди (${(d.upcoming||[]).length})</h2><div class="tablebox"><table><thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Клиент</th><th class="n">Чел.</th><th class="n">Цена</th></tr></thead><tbody>${(d.upcoming||[]).map(x=>row({...x,done:undefined})).join("")||'<tr><td colspan="6">Нет предстоящих заказов</td></tr>'}</tbody></table></div></article>
+      <article class="card" style="margin-top:14px"><h2>Трансферы гостей квартир</h2><div class="list">${(d.apt_transfers||[]).map(x=>`<div><span>${esc(x.date)} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.from||"")} → ${esc(x.to||"")} · ${fmt(x.people)} чел</span><b>${x.price?eur(x.price):"—"}</b></div>`).join("")||"<div><span>Нет трансферов из квартир</span></div>"}</div></article>`;
+  } else {
+    body=`<div class="grid"><article class="card full"><h2>Реклама Travel Moldova / SunUp</h2>${mkTable(d.marketing||[])}<div class="note">Кабинет Meta Travel Moldova нужно активировать в Adspirer — тогда данные пойдут сюда автоматически.</div></article>
+      <article class="card"><h2>Ваши расходы по Travel / SunUp</h2>${myExp(d.hq_expenses||[])}</article></div>`;
+  }
+  $("#app").innerHTML=shell(subTabs([["orders","Заказы и выручка"],["upcoming","Предстоящие"],["marketing","Маркетинг и расходы"]],ttab)+body);
+  wire();wireSub(t=>{ttab=t;renderTravel(d)});
+}
+
 async function load(){
   if(!token)return loginView();
   const[f,t]=range(period);
   if($("#app").innerHTML)$("#app").classList.add("skel");
   try{
     if(route==="parking"){const[d,k]=await Promise.all([rpc("hq_parking",{p_from:f,p_to:t}),rpc("hq_kopilka")]);renderParking(d,k)}
+    else if(route==="apartments"){renderApartments(await rpc("hq_apartments",{p_from:f,p_to:t}))}
+    else if(route==="travel"){renderTravel(await rpc("hq_travel",{p_from:f,p_to:t}))}
     else if(route==="kopilka"){renderKopilka(await rpc("hq_kopilka"))}
     else if(route==="expenses"){renderExpenses(await rpc("hq_expenses",{p_from:f,p_to:t}))}
     else{renderHome(await rpc("hq_data",{p_from:f,p_to:t}))}
