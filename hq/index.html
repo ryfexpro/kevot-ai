@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Denny HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1220;--panel:#121B2E;--panel2:#18243B;--line:#22314F;--text:#E8EDF7;--muted:#8D9AB5;--green:#34D399;--red:#F87171;--amber:#FBBF24;--blue:#60A5FA;--violet:#A78BFA;--orange:#FB923C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header h1{margin:0;font-size:26px}
+header small{color:var(--muted);font-size:13px;display:block}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);font:700 13px Manrope;padding:8px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 12px;font:700 13px Manrope;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi span{color:var(--muted);font-size:13px;font-weight:600}
+.kpi .num{font-size:30px;font-weight:700;margin-top:6px}
+.kpi em{font-style:normal;font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tag{margin-left:auto;font:700 11px Manrope;padding:4px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.tag.ok{color:var(--green)}.tag.warn{color:var(--amber)}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.m b{display:block;font-family:'Space Grotesk';font-size:20px}
+.m span{font-size:12px;color:var(--muted)}
+.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:70px;padding-top:6px}
+.chart i{flex:1;background:linear-gradient(180deg,var(--blue),#2563EB);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.chart i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:11px;padding:3px 6px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+.chart.occ i{background:linear-gradient(180deg,var(--violet),#7C3AED)}
+.list{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.list div span:first-child{color:var(--muted);white-space:nowrap}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablebox{overflow-x:auto}
+.login{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.login input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px;font:700 22px 'Space Grotesk';letter-spacing:8px;text-align:center}
+.login button{background:#2563EB;color:#fff;border:0;border-radius:12px;padding:14px;font:800 15px Manrope;cursor:pointer}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.full{grid-column:1/-1}
+a{color:var(--blue)}
+.skel{opacity:.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB="https://zsrddmgiefmuwvcobkin.supabase.co", KEY="sb_publishable_HymOoJdWXZIyCsmeDX0-SQ_YqE10tPq";
+const TOKEN_K="hq_session";
+let token=null; try{token=localStorage.getItem(TOKEN_K)}catch(e){}
+let period="month";
+const $=s=>document.querySelector(s);
+const fmt=n=>(n==null||isNaN(n))?"—":Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ');
+const eur=n=>n==null?"—":fmt(n)+" €";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function rpc(fn,body){const h={"apikey":KEY,"Content-Type":"application/json"};if(token)h["x-app-session"]=token;
+  const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body||{})});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||t||r.status);return j}
+function range(p){const d=new Date(),iso=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(p==="today")return[iso(d),iso(d)];
+  if(p==="7d"){const a=new Date(d);a.setDate(a.getDate()-6);return[iso(a),iso(d)]}
+  if(p==="prev"){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return[iso(a),iso(b)]}
+  if(p==="year")return[d.getFullYear()+"-01-01",iso(d)];
+  return[iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(d)]}
+
+function loginView(msg){
+  $("#app").innerHTML=`<form class="login" id="lf"><h1 style="margin:0">Denny HQ</h1><div class="note">Вход по PIN владельца (тот же, что в приложении парковки).</div>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••••" aria-label="PIN">
+  <div class="err" id="er">${esc(msg||"")}</div><button type="submit">Войти</button></form>`;
+  $("#pin").focus();
+  $("#lf").onsubmit=async e=>{e.preventDefault();$("#er").textContent="";
+    try{const r=await rpc("app_login",{p_pin:$("#pin").value});
+      if(!r||!r.token){$("#er").textContent="Неверный PIN";return}
+      if(r.role!=="owner"){token=r.token;try{await rpc("app_logout")}catch(_){ }token=null;$("#er").textContent="Доступ только для владельца";return}
+      token=r.token;try{localStorage.setItem(TOKEN_K,token)}catch(_){ }load()}catch(err){$("#er").textContent="Ошибка: "+err.message}}}
+
+function bars(series,key,cls,suffix){if(!series||!series.length)return"";const mx=Math.max(1,...series.map(s=>s[key]||0));
+  return `<div class="chart ${cls||""}">`+series.map(s=>`<i style="height:${Math.max(2,(s[key]||0)/mx*100)}%" data-t="${s.d.slice(5)}: ${fmt(s[key])}${suffix||""}"></i>`).join("")+"</div>"}
+
+function render(d){
+  const P=d.parking||{},A=d.apartments||{},T=d.travel||{},K=d.kevot||{},M=d.marketing||[];
+  const pProfit=(P.revenue_eur||0)-(P.shift_costs_eur||0)-(P.other_costs_eur||0)-(P.rent_est_eur||0);
+  const totalRev=(P.revenue_eur||0)+(A.revenue_eur||0)+(T.revenue_eur||0);
+  const adSpend=M.reduce((s,x)=>s+(+x.spend_eur||0),0);
+  const byBiz={};M.forEach(x=>{(byBiz[x.business]=byBiz[x.business]||[]).push(x)});
+  const bizName={parking:"Парковка",apartments:"Квартиры",travel:"Travel Moldova",sunup:"SunUp",luggage:"Камера хранения",kevot:"KEVOT",tennis:"Tennis Trainer"};
+  const chName={meta:"Meta (FB/IG)",google:"Google Ads",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",telegram:"Telegram"};
+  const [f,t]=[d.from,d.to];
+  $("#app").innerHTML=`<div class="wrap">
+  <header><div><h1>Denny HQ</h1><small>${f===t?f:f+" — "+t} · курс BNM: 1 € = ${(+d.fx.eur).toFixed(2)} лей · обновлено ${new Date(d.generated_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="seg">
+   ${[["today","Сегодня"],["7d","7 дней"],["month","Месяц"],["prev","Прошлый мес."],["year","Год"]].map(([k,l])=>`<button type="button" data-p="${k}" class="${k===period?"on":""}">${l}</button>`).join("")}
+  </div><button type="button" class="iconbtn" id="rf">Обновить</button><button type="button" class="iconbtn" id="lo">Выйти</button></div></header>
+
+  <section class="kpis">
+   <div class="kpi"><span>Выручка всех бизнесов</span><div class="num">${eur(totalRev)}</div><em>парковка + квартиры (Booking) + Travel Moldova</em></div>
+   <div class="kpi"><span>Прибыль парковки (оценка)</span><div class="num ${pProfit>=0?"g":"r"}">${eur(pProfit)}</div><em>выручка − смены − расходы − аренда</em></div>
+   <div class="kpi"><span>Реклама за период</span><div class="num a">${eur(adSpend)}</div><em>Google + Meta по подключённым кабинетам</em></div>
+   <div class="kpi"><span>Сейчас</span><div class="num">${fmt(P.on_lot)} <small style="font-size:14px;color:var(--muted)">машин</small> · ${fmt(A.occupied_today)}/${fmt(A.apartments)} <small style="font-size:14px;color:var(--muted)">кв.</small></div><em>на парковке · занято квартир сегодня</em></div>
+  </section>
+
+  <div class="grid">
+   <article class="card"><h2><span class="dot" style="background:var(--blue)"></span>Парковка Aeropark<span class="tag ok">онлайн</span></h2>
+    <div class="rows">
+     <div class="m"><b class="g">${eur(P.revenue_eur)}</b><span>выручка (нал+карта)</span></div>
+     <div class="m"><b class="${pProfit>=0?"g":"r"}">${eur(pProfit)}</b><span>прибыль, оценка</span></div>
+     <div class="m"><b>${fmt(P.cars_in)}</b><span>машин заехало · ${fmt(P.shifts)} смен</span></div>
+     <div class="m"><b class="r">${eur((P.shift_costs_eur||0)+(P.other_costs_eur||0)+(P.rent_est_eur||0))}</b><span>расходы: смены ${eur(P.shift_costs_eur)}, аренда ${P.rent_est_eur?eur(P.rent_est_eur)+" (оценка)":"по факту"}</span></div>
+     <div class="m"><b class="a">${fmt(P.debt_cars)} · ${eur(P.debt_eur)}</b><span>машин в долг на парковке</span></div>
+     <div class="m"><b>${fmt(P.bookings_7d)} / ${fmt(P.bookings_upcoming)}</b><span>броней с сайта: 7 дней / всего</span></div>
+    </div>
+    <div class="note">Выручка по дням, последние 30 дней</div>${bars(P.series,"eur","","€")}
+   </article>
+
+   <article class="card"><h2><span class="dot" style="background:var(--violet)"></span>Квартиры<span class="tag ok">онлайн</span></h2>
+    <div class="rows">
+     <div class="m"><b class="g">${eur(A.revenue_eur)}</b><span>выручка Booking · комиссия ${eur(A.commission_eur)}</span></div>
+     <div class="m"><b>${fmt(A.occupancy_pct)}%</b><span>загрузка · ${fmt(A.nights)} ночей</span></div>
+     <div class="m"><b>${fmt(A.checkins_today)} / ${fmt(A.checkouts_today)}</b><span>заезды / выезды сегодня</span></div>
+     <div class="m"><b>${fmt(A.bookings)}</b><span>броней: Booking ${fmt(A.from_booking)}, прямых ${fmt(A.direct)}</span></div>
+     <div class="m"><b class="${A.cleanings_open?"a":""}">${fmt(A.cleanings_open)}</b><span>уборок сегодня не закрыто</span></div>
+     <div class="m"><b class="${A.repairs_open?"a":""}">${fmt(A.repairs_open)}</b><span>открытых ремонтов</span></div>
+    </div>
+    ${A.direct_no_price?`<div class="note a">⚠ ${fmt(A.direct_no_price)} прямых броней без суммы — их выручки здесь нет. Вносите сумму в приложении «Квартиры».</div>`:""}
+    <div class="note">Занято квартир по дням, последние 30 дней</div>${bars(A.series,"occ","occ"," кв.")}
+   </article>
+
+   <article class="card"><h2><span class="dot" style="background:var(--green)"></span>Travel Moldova<span class="tag ok">онлайн</span></h2>
+    <div class="rows">
+     <div class="m"><b class="g">${eur(T.revenue_eur)}</b><span>сумма заказов за период</span></div>
+     <div class="m"><b>${fmt(T.orders)}</b><span>трансферов ${fmt(T.transfers)} · экскурсий ${fmt(T.excursions)}</span></div>
+     <div class="m"><b>${fmt(T.upcoming_7d)}</b><span>заказов на 7 дней</span></div>
+     <div class="m"><b>${fmt(T.upcoming)}</b><span>всего впереди</span></div>
+    </div>
+    <div class="list">${(T.next||[]).map(x=>`<div><span>${esc(x.date.slice(5))} ${esc(x.time||"")}</span><span style="flex:1">${esc(x.what)}</span><b>${esc(x.price||"")}€</b></div>`).join("")||'<div><span>Нет предстоящих заказов</span></div>'}</div>
+   </article>
+
+   <article class="card"><h2><span class="dot" style="background:var(--orange)"></span>SunUp Travel Agency<span class="tag warn">строим</span></h2>
+    <div class="note">Выездной туризм с февраля 2027. Здесь появятся заявки с сайта и бота, продажи, комиссия и конверсия, когда заработает CRM агентства.</div>
+    <div class="rows"><div class="m"><b>—</b><span>заявок</span></div><div class="m"><b>—</b><span>продаж / комиссия</span></div></div>
+   </article>
+
+   <article class="card"><h2><span class="dot" style="background:var(--amber)"></span>Камера хранения DropNGo<span class="tag warn">подключить</span></h2>
+    <div class="note">Данные админки камеры хранения пока живут на хостинге отдельно. Подключу, когда сведём их в одну базу: приёмки, выдачи, выручка за день.</div>
+   </article>
+
+   <article class="card"><h2><span class="dot" style="background:#94A3B8"></span>KEVOT AI<span class="tag ok">онлайн</span></h2>
+    <div class="rows"><div class="m"><b>${fmt(K.leads_period)}</b><span>заявок за период</span></div><div class="m"><b>${fmt(K.leads_total)}</b><span>всего заявок</span></div></div>
+    <div class="list">${(K.last||[]).map(x=>`<div><span>${esc(x.d)}</span><span style="flex:1">${esc(x.name)} ${x.company?"· "+esc(x.company):""}</span><span>${esc(x.source||"")}</span></div>`).join("")||'<div><span>Пока нет заявок с сайта</span></div>'}</div>
+   </article>
+
+   <article class="card full"><h2><span class="dot" style="background:var(--amber)"></span>Реклама и продвижение</h2>
+    <div class="tablebox"><table><thead><tr><th>Бизнес</th><th>Канал</th><th class="n">Расход</th><th class="n">Клики</th><th class="n">Показы</th><th class="n">Конверсии</th><th class="n">€ за клик</th><th>Данные по</th></tr></thead><tbody>
+    ${M.length?M.map(x=>`<tr><td>${esc(bizName[x.business]||x.business)}</td><td>${esc(chName[x.channel]||x.channel)}</td><td class="n">${eur(x.spend_eur)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.impressions)}</td><td class="n">${fmt(x.leads)}</td><td class="n">${x.clicks?(x.spend_eur/x.clicks).toFixed(2)+" €":"—"}</td><td>${esc(x.last||"")}</td></tr>`).join(""):'<tr><td colspan="8">Нет данных о рекламе за этот период</td></tr>'}
+    </tbody></table></div>
+    <div class="note">Источник: Google Ads и Meta Ads (кабинет Aeropark). Кабинет Travel Moldova Ads и соцсети (Instagram, Facebook, TikTok через Metricool) подключаются следующим шагом. Обновление — раз в день.</div>
+   </article>
+  </div>
+  <p class="note" style="margin-top:18px">Все суммы в € по курсу BNM на последний день. Прибыль парковки — оценка: аренда 2 000 €/мес, если счёт не внесён в «Расходы».</p>
+  </div>`;
+  document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{period=b.dataset.p;load()});
+  $("#rf").onclick=load;
+  $("#lo").onclick=async()=>{try{await rpc("app_logout")}catch(_){ }token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView()};
+}
+async function load(){
+  if(!token)return loginView();
+  const[f,t]=range(period);
+  if($("#app").innerHTML)$("#app").classList.add("skel");
+  try{const d=await rpc("hq_data",{p_from:f,p_to:t});$("#app").classList.remove("skel");render(d)}
+  catch(e){$("#app").classList.remove("skel");if(/forbidden|JWT|session/i.test(e.message)){token=null;try{localStorage.removeItem(TOKEN_K)}catch(_){ }loginView("Войдите заново")}else{$("#app").innerHTML=`<div class="wrap"><p class="r">Ошибка загрузки: ${esc(e.message)}</p><button class="iconbtn" onclick="location.reload()">Повторить</button></div>`}}
+}
+load();
+</script>
+</body>
+</html>
