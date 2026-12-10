@@ -83,7 +83,9 @@ function range(p){const d=new Date(),iso=x=>new Date(x.getTime()-x.getTimezoneOf
 function loginView(msg){
   $("#app").innerHTML=`<form class="login" id="lf"><h1 style="margin:0">Denny HQ</h1><div class="note">Вход по PIN владельца (тот же, что в приложении парковки).</div>
   <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••••" aria-label="PIN">
-  <div class="err" id="er">${esc(msg||"")}</div><button type="submit">Войти</button></form>`;
+  <div class="err" id="er">${esc(msg||"")}</div><button type="submit">Войти</button>
+  <a href="#" id="forgot" style="text-align:center;font-size:13px">Забыли PIN?</a></form>`;
+  $("#forgot").onclick=e=>{e.preventDefault();resetView()};
   $("#pin").focus();
   $("#lf").onsubmit=async e=>{e.preventDefault();$("#er").textContent="";
     try{const r=await rpc("app_login",{p_pin:$("#pin").value});
@@ -91,6 +93,26 @@ function loginView(msg){
       if(r.role!=="owner"){token=r.token;try{await rpc("app_logout")}catch(_){ }token=null;$("#er").textContent="Доступ только для владельца";return}
       token=r.token;try{localStorage.setItem(TOKEN_K,token)}catch(_){ }load()}catch(err){$("#er").textContent="Ошибка: "+err.message}}}
 
+function resetView(){
+  $("#app").innerHTML=`<form class="login" id="rf1"><h1 style="margin:0;font-size:22px">Смена PIN</h1>
+  <div class="note">Код придёт в вашу Telegram-группу владельца («Denny и myfxbot»). Действует 10 минут.</div>
+  <button type="button" id="send">Отправить код в Telegram</button>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="код" aria-label="Код из Telegram" autocomplete="one-time-code">
+  <input id="np1" type="password" inputmode="numeric" maxlength="6" placeholder="новый PIN" aria-label="Новый PIN, 6 цифр" autocomplete="new-password">
+  <input id="np2" type="password" inputmode="numeric" maxlength="6" placeholder="ещё раз" aria-label="Повторите новый PIN" autocomplete="new-password">
+  <div class="err" id="er"></div><button type="submit">Сменить PIN</button>
+  <a href="#" id="back" style="text-align:center;font-size:13px">← Назад ко входу</a></form>`;
+  $("#back").onclick=e=>{e.preventDefault();loginView()};
+  $("#send").onclick=async()=>{$("#er").textContent="";try{const r=await rpc("owner_pin_reset_request");
+    $("#er").style.color=r&&r.ok?"var(--green)":"";$("#er").textContent=r&&r.ok?"Код отправлен в Telegram":(r&&r.error==="wait"?"Подождите 2 минуты перед новым кодом":r&&r.error==="limit"?"Слишком много попыток сегодня":"Не удалось отправить код")}catch(err){$("#er").textContent="Ошибка: "+err.message}};
+  $("#rf1").onsubmit=async e=>{e.preventDefault();const er=$("#er");er.style.color="";er.textContent="";
+    const p1=$("#np1").value,p2=$("#np2").value;
+    if(!/^\d{6}$/.test(p1)){er.textContent="PIN — ровно 6 цифр";return}
+    if(p1!==p2){er.textContent="PIN не совпадают";return}
+    try{const r=await rpc("owner_pin_reset_confirm",{p_code:$("#code").value.trim(),p_new_pin:p1});
+      if(r&&r.ok){loginView("PIN изменён. Войдите с новым PIN.");return}
+      er.textContent=r.error==="bad_code"?"Неверный код":r.error==="expired"?"Код истёк — отправьте новый":(r.message&&/простой|6 цифр/.test(r.message))?r.message.replace(/:.*$/,"").replace(/ для .*$/,""):"Выберите другой PIN"}catch(err){er.textContent="Ошибка: "+err.message}};
+}
 function bars(series,key,cls,suffix){if(!series||!series.length)return"";const mx=Math.max(1,...series.map(s=>s[key]||0));
   return `<div class="chart ${cls||""}">`+series.map(s=>`<i style="height:${Math.max(2,(s[key]||0)/mx*100)}%" data-t="${s.d.slice(5)}: ${fmt(s[key])}${suffix||""}"></i>`).join("")+"</div>"}
 
