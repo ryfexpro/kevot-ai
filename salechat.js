@@ -1,74 +1,64 @@
 (function () {
   "use strict";
 
-  if (document.getElementById("kevot-live-chat")) return;
+  const id = "kevot-salechat-loader";
+  if (document.getElementById(id)) return;
   const banner = document.getElementById("cookieBanner");
-  const launcher = document.createElement("button");
-  launcher.id = "kevot-live-chat";
-  launcher.type = "button";
-  const icon = document.createElement("img");
-  icon.src = "/apple-touch-icon.png";
-  icon.alt = "";
-  icon.width = 40;
-  icon.height = 40;
-  icon.style.borderRadius = "9px";
-  launcher.append(icon);
-  Object.assign(launcher.style, {
-    position: "fixed", left: "20px", bottom: "20px", zIndex: "76", width: "58px", height: "58px",
-    borderRadius: "16px", background: "#0A0A0F", border: "1px solid #2563FF", color: "#F8F9FA",
-    boxShadow: "0 8px 24px #0006", display: "grid", placeItems: "center", cursor: "pointer"
-  });
-  const label = () => document.documentElement.lang.toLowerCase().startsWith("it") ? "Apri la chat live KEVOT" : "Open KEVOT live chat";
-  function sync() {
-    launcher.title = label();
-    launcher.setAttribute("aria-label", label());
-    const height = banner?.classList.contains("show") ? banner.getBoundingClientRect().height : 0;
-    launcher.style.bottom = (height ? Math.ceil(height) + 30 : 20) + "px";
-  }
-  const observer = new MutationObserver(sync);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  if (banner) observer.observe(banner, { attributes: true, attributeFilter: ["class"] });
-  window.addEventListener("resize", sync);
-  sync();
-  document.body.append(launcher);
+  const loader = document.createElement("script");
+  loader.id = id;
+  loader.src = "https://app.salechat.app/widget/loader.js";
+  loader.async = true;
+  loader.dataset.widget = "b7780557-c4a6-4b12-9e15-0890a4dae392";
+  loader.dataset.lang = "it";
+  const known = new Set(document.body.children);
+  let widget, fallbackLink;
 
-  launcher.addEventListener("click", () => {
-    if (launcher.disabled) return;
-    launcher.disabled = true;
-    launcher.setAttribute("aria-busy", "true");
-    const loader = document.createElement("script");
-    loader.id = "kevot-salechat-loader";
-    loader.src = "https://app.salechat.app/widget/loader.js";
-    loader.async = true;
-    loader.dataset.widget = "b7780557-c4a6-4b12-9e15-0890a4dae392";
-    loader.dataset.lang = "it";
-    const lastExisting = document.body.lastElementChild;
-    function fallback() {
-      loader.remove();
-      launcher.disabled = false;
-      launcher.removeAttribute("aria-busy");
-      const failure = document.getElementById("kevot-chat-unavailable") || document.createElement("a");
-      failure.id = "kevot-chat-unavailable";
-      failure.href = "/contatti.html";
-      failure.textContent = document.documentElement.lang.toLowerCase().startsWith("it") ? "Chat non disponibile? Contattaci" : "Chat unavailable? Contact us";
-      Object.assign(failure.style, { position: "fixed", left: "86px", bottom: launcher.style.bottom, padding: "10px", borderRadius: "8px", zIndex: "76", background: "#0A0A0F", color: "#F8F9FA" });
-      document.body.append(failure);
+  function syncPosition() {
+    const lift = banner?.classList.contains("show") ? Math.ceil(banner.getBoundingClientRect().height) + 8 : 0;
+    if (widget) widget.style.setProperty("--kevot-cookie-lift", lift + "px");
+    if (fallbackLink) fallbackLink.style.bottom = lift + 20 + "px";
+  }
+
+  function onLoad() {
+    for (const node of document.body.children) {
+      if (known.has(node) || node === loader || !node.shadowRoot?.getElementById("salechat-conversation")) continue;
+      widget = node;
+      const style = document.createElement("style");
+      style.textContent = `
+        :host{--kevot-lift:min(var(--kevot-cookie-lift,0px),35dvh);--kevot-widget-gap:20px}
+        .launch{bottom:calc(var(--kevot-widget-gap) + var(--kevot-lift));width:58px!important;height:58px!important;padding:0!important;display:grid!important;place-items:center!important;background:#0A0A0F!important;color:#F8F9FA!important;border:1px solid #2563FF!important;border-radius:16px!important;box-shadow:0 8px 24px #0006!important;font-size:0!important}
+        .launch::before{content:"";width:40px;height:40px;border-radius:9px;background:center/contain no-repeat url("/apple-touch-icon.png")}
+        .launch>img,.launch>svg,.launch>.salechat-brand-mark{display:none!important}
+        .launch:focus-visible{outline:2px solid #F8F9FA;outline-offset:3px}
+        .launcher-prompt{display:none!important}
+        .launcher-prompt{bottom:calc(var(--kevot-widget-gap) + 6px + var(--kevot-lift))}
+        .panel{bottom:calc(var(--kevot-widget-gap) + 68px + var(--kevot-lift));height:min(640px,calc(100dvh - var(--kevot-widget-gap) - 80px - var(--kevot-lift)))}
+        @media(max-width:480px){:host{--kevot-widget-gap:12px}}
+      `;
+      node.shadowRoot.append(style);
+      syncPosition();
+      return;
     }
-    loader.onerror = fallback;
-    loader.onload = () => {
-      let node = lastExisting?.nextElementSibling;
-      let nativeButton;
-      while (node && !nativeButton) {
-        nativeButton = node.shadowRoot?.querySelector('button[aria-controls="salechat-conversation"]');
-        node = node.nextElementSibling;
-      }
-      if (!nativeButton) { fallback(); return; }
-      observer.disconnect();
-      window.removeEventListener("resize", sync);
-      document.getElementById("kevot-chat-unavailable")?.remove();
-      launcher.remove();
-      if (nativeButton.getAttribute("aria-expanded") === "false") nativeButton.click();
-    };
-    document.body.append(loader);
-  });
+    onFailure();
+  }
+
+  function onFailure() {
+    if (fallbackLink) return;
+    fallbackLink = document.createElement("a");
+    fallbackLink.href = "/contatti.html";
+    const it = document.documentElement.lang.toLowerCase().startsWith("it");
+    fallbackLink.textContent = it ? "Contattaci" : "Contact us";
+    Object.assign(fallbackLink.style, {position:"fixed",left:"20px",padding:"10px 15px",borderRadius:"12px",zIndex:"76",background:"#0A0A0F",color:"#F8F9FA",border:"1px solid #2563FF"});
+    document.body.append(fallbackLink);
+    syncPosition();
+  }
+
+  if (banner) {
+    new MutationObserver(syncPosition).observe(banner,{attributes:true,attributeFilter:["class","hidden"]});
+    if ("ResizeObserver" in window) new ResizeObserver(syncPosition).observe(banner);
+  }
+  window.addEventListener("resize",syncPosition);
+  loader.addEventListener("load",onLoad,{once:true});
+  loader.addEventListener("error",onFailure,{once:true});
+  document.body.append(loader);
 })();
